@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Mail, MapPin, Download, Send, Github, Linkedin } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useTranslations, useLocale } from "next-intl"
 import { Section } from "@/components/common/Section"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +14,7 @@ import { SITE_CONFIG } from "@/lib/constants"
 
 export function ContactSection() {
     const t = useTranslations('Contact')
+    const locale = useLocale()
     const [loading, setLoading] = React.useState(false)
     const [success, setSuccess] = React.useState(false)
     const [error, setError] = React.useState<string | null>(null)
@@ -30,6 +31,7 @@ export function ContactSection() {
             name: formData.get("name"),
             email: formData.get("email"),
             message: formData.get("message"),
+            locale: locale,
             website: formData.get("website"), // Honeypot
         }
 

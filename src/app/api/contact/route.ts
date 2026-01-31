@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
         }
 
         const body: ContactRequest = await req.json();
-        const { name, email, message, website } = body;
+        const { name, email, message, locale, website } = body;
 
         // 2. Honeypot Check
         if (website && website.length > 0) {
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
         }
 
         // 4. Send Emails via Service
-        await sendContactEmails({ name, email, message });
+        await sendContactEmails({ name, email, message, locale: locale || 'en' });
 
         return NextResponse.json<ContactResponse>({ ok: true });
 

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "@/navigation"
 import Image from "next/image"
 import { MapPin, Download, ArrowRight, ExternalLink, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
