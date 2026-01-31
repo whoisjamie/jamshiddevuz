@@ -13,6 +13,8 @@ import { Container } from "@/components/common/Container"
 const navItems = [
     { href: "#profile", label: "Profile" },
     { href: "#projects", label: "Projects" },
+    { href: "#skills", label: "Skills" },
+    { href: "#awards", label: "Awards" },
     { href: "#background", label: "Background" },
     { href: "#contact", label: "Contact" },
 ]
