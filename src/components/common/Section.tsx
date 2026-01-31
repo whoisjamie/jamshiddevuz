@@ -18,7 +18,7 @@ export function Section({
     return (
         <section
             id={id}
-            className={cn("scroll-m-20 py-16 md:py-24", className)}
+            className={cn("scroll-m-20 py-8 md:py-12", className)}
             {...props}
         >
             <Container>

@@ -60,10 +60,11 @@ export function ContactSection() {
             id="contact"
             title={t('title')}
             subtitle={t('subtitle')}
+            className="py-4 md:py-8"
         >
-            <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 items-center">
                 {/* Contact Info Column */}
-                <div className="flex flex-col justify-center space-y-8">
+                <div className="flex flex-col justify-center space-y-6">
                     <div className="space-y-4">
                         <h3 className="text-2xl font-bold">{t('letsConnect')}</h3>
                         <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
@@ -71,38 +72,38 @@ export function ContactSection() {
                         </p>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent/10">
-                                <Mail className="h-6 w-6 text-accent" />
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
+                                <Mail className="h-5 w-5 text-accent" />
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-muted-foreground">{t('emailLabel')}</p>
-                                <a href="mailto:hello@jamshid.dev" className="text-lg font-semibold hover:text-accent">
+                                <a href="mailto:hello@jamshid.dev" className="text-base font-semibold hover:text-accent">
                                     hello@jamshid.dev
                                 </a>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-4">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent/10">
-                                <MapPin className="h-6 w-6 text-accent" />
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
+                                <MapPin className="h-5 w-5 text-accent" />
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-muted-foreground">{t('locationLabel')}</p>
-                                <p className="text-lg font-semibold">Tashkent, Uzbekistan</p>
+                                <p className="text-base font-semibold">Tashkent, Uzbekistan</p>
                             </div>
                         </div>
 
-                        <div className="flex gap-4 pt-4">
-                            <Button variant="outline" size="icon" className="h-10 w-10 text-muted-foreground hover:text-accent">
+                        <div className="flex gap-4 pt-2">
+                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent">
                                 <Link href="#" aria-label="GitHub">
-                                    <Github className="h-5 w-5" />
+                                    <Github className="h-4 w-4" />
                                 </Link>
                             </Button>
-                            <Button variant="outline" size="icon" className="h-10 w-10 text-muted-foreground hover:text-accent">
+                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent">
                                 <Link href="#" aria-label="LinkedIn">
-                                    <Linkedin className="h-5 w-5" />
+                                    <Linkedin className="h-4 w-4" />
                                 </Link>
                             </Button>
                         </div>
@@ -110,7 +111,7 @@ export function ContactSection() {
 
                     <div className="pt-2">
                         {SITE_CONFIG.cvAvailable ? (
-                            <Button className="w-full sm:w-auto" variant="outline" asChild>
+                            <Button className="w-full sm:w-auto h-10" variant="outline" asChild>
                                 <a href={SITE_CONFIG.cvPath} download>
                                     {t('downloadCv')} <Download className="ml-2 h-4 w-4" />
                                 </a>
@@ -125,29 +126,32 @@ export function ContactSection() {
 
                 {/* Contact Form Column */}
                 <Card className="border-border/40 bg-card/60 backdrop-blur-sm">
-                    <CardContent className="p-6 sm:p-8">
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                    <CardContent className="p-6">
+                        <form onSubmit={handleSubmit} className="space-y-4">
                             {/* Honeypot Field - Hidden */}
                             <div className="hidden">
                                 <Label htmlFor="website">Website</Label>
                                 <Input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
                             </div>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="name">{t('formName')}</Label>
-                                <Input id="name" name="name" placeholder="John Doe" className="bg-background/50" required minLength={2} maxLength={80} />
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                    <Label htmlFor="name">{t('formName')}</Label>
+                                    <Input id="name" name="name" placeholder="John Doe" className="bg-background/50 h-9" required minLength={2} maxLength={80} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">{t('formEmail')}</Label>
+                                    <Input id="email" name="email" type="email" placeholder="john@example.com" className="bg-background/50 h-9" required />
+                                </div>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="email">{t('formEmail')}</Label>
-                                <Input id="email" name="email" type="email" placeholder="john@example.com" className="bg-background/50" required />
-                            </div>
+
                             <div className="space-y-2">
                                 <Label htmlFor="message">{t('formMessage')}</Label>
                                 <Textarea
                                     id="message"
                                     name="message"
                                     placeholder=""
-                                    className="min-h-[120px] bg-background/50"
+                                    className="min-h-[100px] bg-background/50"
                                     required
                                     minLength={10}
                                     maxLength={2000}

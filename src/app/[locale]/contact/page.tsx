@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function ContactPage() {
     return (
-        <div className="pt-10">
+        <div className="flex flex-1 flex-col justify-center">
             <ContactSection />
         </div>
     )
