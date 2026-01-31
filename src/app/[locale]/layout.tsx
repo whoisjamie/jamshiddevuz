@@ -3,6 +3,8 @@ import { Inter } from 'next/font/google'
 import '@/app/globals.css'
 import { cn } from '@/lib/utils'
 import { NextIntlClientProvider } from 'next-intl';
+import { SiteHeader } from '@/components/common/SiteHeader'
+import { SiteFooter } from '@/components/common/SiteFooter'
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/navigation';
@@ -41,7 +43,13 @@ export default async function RootLayout({
     <html lang={locale} className="dark" suppressHydrationWarning>
       <body className={cn(inter.className, 'min-h-screen bg-background font-sans antialiased')}>
         <NextIntlClientProvider messages={messages}>
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <main className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
         </NextIntlClientProvider>
       </body>
     </html>
