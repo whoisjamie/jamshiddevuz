@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { NextIntlClientProvider } from 'next-intl';
 import { SiteHeader } from '@/components/common/SiteHeader'
 import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageNavigator } from '@/components/common/PageNavigator'
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/navigation';
@@ -49,6 +50,7 @@ export default async function RootLayout({
               {children}
             </main>
             <SiteFooter />
+            <PageNavigator />
           </div>
         </NextIntlClientProvider>
       </body>
