@@ -10,14 +10,16 @@ export function SiteFooter() {
 
     return (
         <footer className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <Container className="flex flex-col items-center justify-between gap-4 py-10 md:h-24 md:flex-row md:py-0">
-                <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
+            <Container className="grid grid-cols-1 items-center gap-4 py-8 md:h-24 md:grid-cols-3 md:py-0">
+                <div className="flex items-center justify-center md:justify-start">
                     <Logo variant="mark" className="h-6 w-6" />
-                    <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-                        {t('copyright', { year: currentYear })}
-                    </p>
                 </div>
-                <div className="flex gap-4">
+
+                <p className="order-last text-center text-sm leading-loose text-muted-foreground md:order-none">
+                    &copy; {currentYear} jamshiddev.uz
+                </p>
+
+                <div className="flex items-center justify-center gap-4 md:justify-end">
                     <NavLink href="#" aria-label="GitHub">{t('github')}</NavLink>
                     <NavLink href="#" aria-label="LinkedIn">{t('linkedin')}</NavLink>
                     <NavLink href="#" aria-label="X">{t('x')}</NavLink>

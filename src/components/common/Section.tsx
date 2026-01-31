@@ -23,7 +23,7 @@ export function Section({
         >
             <Container>
                 {(title || subtitle) && (
-                    <div className="mb-12 flex flex-col items-center text-center">
+                    <div className="mb-6 flex flex-col items-center text-center">
                         {title && (
                             <div className="relative mb-4">
                                 <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
