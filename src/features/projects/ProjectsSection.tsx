@@ -18,7 +18,7 @@ export function ProjectsSection() {
             title={t('title')}
             subtitle={t('subtitle')}
         >
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-6 md:gap-8 lg:grid-cols-2">
                 {projects.map((project, index) => (
                     <Card
                         key={project.slug}

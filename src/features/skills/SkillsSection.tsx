@@ -41,7 +41,7 @@ export function SkillsSection() {
             title={t('title')}
             subtitle={t('subtitle')}
         >
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {skillGroups.map((group) => (
                     <Card key={group.title} className="flex flex-col border-border/40 bg-card/60 backdrop-blur-sm transition-colors hover:border-accent/30">
                         <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">

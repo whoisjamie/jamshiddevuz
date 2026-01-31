@@ -1,35 +1,27 @@
 "use client"
 
 import * as React from "react"
-// Use standard next/link for internal anchor hashes or use navigation.ts Link?
-// next-intl Link handles locale prefix, but hashes might be tricky.
-// If we use standard Link with href="#profile", it stays on current page?
-// Yes, anchor links work fine with standard Link if it's just hash.
-// BUT, if we use next/link, it shouldn't be prefixed with locale if it's just hash?
-// Actually Next.js Link href="#foo" works.
-// Let's use standard next/link for hashes as they are client-side only anchors.
-import Link from "next/link"
+import { Link, usePathname } from "@/navigation"
 import { Menu } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import { Logo } from "@/components/common/Logo"
-import { NavLink } from "@/components/common/NavLink"
 import { Container } from "@/components/common/Container"
 import { LanguageSwitcher } from "./LanguageSwitcher"
+import { cn } from "@/lib/utils"
 
 export function SiteHeader() {
     const [open, setOpen] = React.useState(false)
     const t = useTranslations('Navigation')
+    const pathname = usePathname()
 
     const navItems = [
-        { href: "#profile", label: t('profile') },
-        { href: "#projects", label: t('projects') },
-        { href: "#skills", label: t('skills') },
-        { href: "#awards", label: t('awards') },
-        { href: "#background", label: t('background') },
-        { href: "#contact", label: t('contact') },
+        { href: "/projects", label: t('projects') },
+        { href: "/skills", label: t('skills') },
+        { href: "/about", label: t('background') },
+        { href: "/contact", label: t('contact') },
     ]
 
     return (
@@ -40,9 +32,16 @@ export function SiteHeader() {
                 </Link>
                 <nav className="hidden md:flex md:items-center md:gap-6">
                     {navItems.map((item) => (
-                        <NavLink key={item.href} href={item.href}>
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            className={cn(
+                                "text-sm font-medium transition-colors hover:text-foreground/80",
+                                pathname === item.href ? "text-foreground" : "text-foreground/60"
+                            )}
+                        >
                             {item.label}
-                        </NavLink>
+                        </Link>
                     ))}
                     <div className="ml-4">
                         <LanguageSwitcher />
@@ -67,14 +66,17 @@ export function SiteHeader() {
                                     <Logo />
                                 </Link>
                                 {navItems.map((item) => (
-                                    <NavLink
+                                    <Link
                                         key={item.href}
                                         href={item.href}
                                         onClick={() => setOpen(false)}
-                                        className="block py-2 text-lg"
+                                        className={cn(
+                                            "block py-2 text-lg transition-colors hover:text-foreground/80",
+                                            pathname === item.href ? "text-foreground" : "text-foreground/60"
+                                        )}
                                     >
                                         {item.label}
-                                    </NavLink>
+                                    </Link>
                                 ))}
                             </div>
                         </SheetContent>

@@ -20,35 +20,37 @@ export function Hero() {
 
                 {/* Name & Role */}
                 <div className="mb-8 space-y-3">
-                    <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+                    <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
                         Jamshid
                     </h1>
-                    <p className="font-medium tracking-wide text-accent uppercase">
+                    <p className="font-medium tracking-wide text-accent uppercase text-balance">
                         {t('role')}
                     </p>
                 </div>
 
                 {/* Location */}
-                <div className="mb-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    <span>{t('location')}</span>
-                    <span className="mx-2 text-border">|</span>
+                <div className="mb-8 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                        <MapPin className="h-4 w-4" />
+                        <span>{t('location')}</span>
+                    </div>
+                    <span className="hidden text-border sm:inline">|</span>
                     <span>{t('remote')}</span>
                 </div>
 
                 {/* Bio */}
-                <p className="mx-auto mb-10 max-w-md text-muted-foreground sm:text-lg">
+                <p className="mx-auto mb-10 max-w-md text-muted-foreground text-balance sm:text-lg">
                     {t('bio')}
                 </p>
 
                 {/* Actions */}
-                <div className="flex flex-col justify-center gap-4 sm:flex-row">
+                <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
                     <Button
                         asChild
                         size="lg"
-                        className="bg-accent text-accent-foreground hover:bg-accent/90"
+                        className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90"
                     >
-                        <Link href="#projects">
+                        <Link href="/projects">
                             {t('viewProjects')} <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                     </Button>
@@ -57,20 +59,21 @@ export function Hero() {
                         asChild
                         variant="outline"
                         size="lg"
+                        className="w-full sm:w-auto"
                     >
-                        <Link href="#contact">
+                        <Link href="/contact">
                             {t('contactMe')}
                         </Link>
                     </Button>
 
-                    <div className="flex gap-2">
+                    <div className="flex w-full flex-wrap justify-center gap-2 sm:w-auto">
                         {SITE_CONFIG.cvAvailable ? (
                             <>
                                 <Button
                                     asChild
                                     variant="ghost"
                                     size="lg"
-                                    className="text-muted-foreground hover:text-foreground"
+                                    className="flex-1 sm:flex-none text-muted-foreground hover:text-foreground"
                                 >
                                     <Link href={SITE_CONFIG.cvPath} target="_blank" rel="noopener noreferrer">
                                         <ExternalLink className="mr-2 h-4 w-4" /> {t('viewCv')}
@@ -80,7 +83,7 @@ export function Hero() {
                                     asChild
                                     variant="ghost"
                                     size="lg"
-                                    className="text-muted-foreground hover:text-foreground"
+                                    className="flex-1 sm:flex-none text-muted-foreground hover:text-foreground"
                                 >
                                     <a href={SITE_CONFIG.cvPath} download>
                                         <Download className="mr-2 h-4 w-4" /> {t('downloadCv')}
@@ -92,7 +95,7 @@ export function Hero() {
                                 variant="ghost"
                                 size="lg"
                                 disabled
-                                className="text-muted-foreground opacity-50"
+                                className="w-full text-muted-foreground opacity-50"
                                 aria-disabled="true"
                             >
                                 {t('cvUnavailable')}

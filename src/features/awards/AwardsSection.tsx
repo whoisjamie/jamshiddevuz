@@ -51,7 +51,7 @@ export function AwardsSection() {
             title={t('title')}
             subtitle={t('subtitle')}
         >
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {awards.map((award, index) => (
                     <Card key={index} className="flex flex-col border-border/40 bg-card/60 backdrop-blur-sm transition-all hover:border-accent/30">
                         <CardHeader className="pb-3">
