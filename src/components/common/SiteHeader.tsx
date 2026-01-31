@@ -1,3 +1,6 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link"
 import { Menu } from "lucide-react"
 
@@ -15,6 +18,8 @@ const navItems = [
 ]
 
 export function SiteHeader() {
+    const [open, setOpen] = React.useState(false)
+
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
             <Container className="flex h-16 items-center justify-between">
@@ -28,7 +33,7 @@ export function SiteHeader() {
                         </NavLink>
                     ))}
                 </nav>
-                <Sheet>
+                <Sheet open={open} onOpenChange={setOpen}>
                     <SheetTrigger asChild>
                         <Button
                             variant="ghost"
@@ -41,13 +46,14 @@ export function SiteHeader() {
                     <SheetContent side="left" className="pr-0">
                         <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
                         <div className="flex flex-col space-y-4 px-7">
-                            <Link href="/" className="mb-4 flex items-center space-x-2">
+                            <Link href="/" onClick={() => setOpen(false)} className="mb-4 flex items-center space-x-2">
                                 <Logo />
                             </Link>
                             {navItems.map((item) => (
                                 <NavLink
                                     key={item.href}
                                     href={item.href}
+                                    onClick={() => setOpen(false)}
                                     className="block py-2 text-lg"
                                 >
                                     {item.label}

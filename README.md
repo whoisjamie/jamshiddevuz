@@ -81,3 +81,10 @@ npx shadcn-ui@latest add [component-name]
 - **Headings**: `font-bold tracking-tight text-foreground`.
 - **Body**: `leading-7 text-muted-foreground`.
 
+## Navigation & Layout Behavior
+
+- **Sticky Header**: Uses `sticky top-0` with backdrop blur.
+- **Scroll Offsets**: Feature sections use `<Section id="...">` which applies `scroll-m-20`. This ensures that when an anchor link is clicked, the section title is not hidden behind the header.
+- **Section IDs**: Standard IDs used: `profile`, `projects`, `background`, `contact`.
+
+
