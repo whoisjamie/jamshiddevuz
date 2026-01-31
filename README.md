@@ -25,10 +25,27 @@ npm start
 
 ## Architecture
 
-- **`src/app`**: App Router pages and layouts.
-- **`src/components`**: React components.
-  - **`ui`**: Base UI components (shadcn/ui).
-- **`src/lib`**: Utilities and helpers (`cn`, env vars).
+This project follows a "Clean Architecture" approach adapted for modern Next.js.
+
+### Directory Structure
+
+- **`src/app`**: App Router roots.
+  - **`(site)`**: Public pages (marketing, portfolio).
+  - **`api`**: API routes (e.g., health checks).
+- **`src/features`**: Feature-based modules. Contains logical groups of components (e.g., `home`, `projects`).
+- **`src/components`**: Shared pure UI components.
+  - **`ui`**: Shadcn/primitive components.
+  - **`common`**: App-wide shared components (Header, Footer).
+- **`src/content`**: Static data files acting as a temporary CMS/Database content source.
+- **`src/types`**: Shared TypeScript definitions (entities).
+- **`src/lib`**: Utilities.
+  - **`services`**: External service adaptors (DB, Mail, CMS etc. go here).
+
+### Philosophy
+
+1.  **Features over Pages**: Most logic lives in `src/features`, pages just compose them.
+2.  **Separation of Data**: Content is separated in `src/content`, typed by `src/types`. This makes replacing static files with a DB fetch trivial later.
+3.  **Service Layer**: All external calls should go through `src/lib/services`.
 
 ## Adding Shadcn Components
 
