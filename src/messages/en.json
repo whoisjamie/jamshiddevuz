@@ -5,7 +5,8 @@
         "skills": "Skills",
         "awards": "Awards",
         "background": "Background",
-        "contact": "Contact"
+        "contact": "Contact",
+        "blog": "Blog"
     },
     "Hero": {
         "role": "FOUNDER & SOFTWARE ENGINEER (BACKEND / PLATFORM)",
@@ -58,6 +59,13 @@
         "Background": {
             "title": "Background",
             "subtitle": "My professional journey and education."
+        },
+        "Blog": {
+            "title": "Blog",
+            "subtitle": "Latest writing on architecture, Android, and product engineering.",
+            "readOnMedium": "Read on Medium",
+            "fallbackTitle": "Unable to load posts",
+            "fallbackDesc": "It seems we can't reach Medium right now."
         }
     }
 }

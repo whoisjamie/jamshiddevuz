@@ -5,7 +5,8 @@
         "skills": "Ko'nikmalar",
         "awards": "Yutuqlar",
         "background": "Tajriba",
-        "contact": "Aloqa"
+        "contact": "Aloqa",
+        "blog": "Blog"
     },
     "Hero": {
         "role": "ASOSCHI VA DASTURIY MUHANDIS (BACKEND / PLATFORM)",
@@ -58,6 +59,13 @@
         "Background": {
             "title": "Tajriba va Ta'lim",
             "subtitle": "Mening professional yo'lim va akademik bazam."
+        },
+        "Blog": {
+            "title": "Blog",
+            "subtitle": "Arxitektura, Android va mahsulot muhandisligi haqida so'nggi maqolalar.",
+            "readOnMedium": "Medium da o'qish",
+            "fallbackTitle": "Maqolalarni yuklab bo'lmadi",
+            "fallbackDesc": "Medium bilan bog'lanishda xatolik yuz berdi."
         }
     }
 }

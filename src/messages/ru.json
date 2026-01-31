@@ -5,7 +5,8 @@
         "skills": "Навыки",
         "awards": "Награды",
         "background": "Опыт",
-        "contact": "Контакты"
+        "contact": "Контакты",
+        "blog": "Блог"
     },
     "Hero": {
         "role": "ОСНОВАТЕЛЬ И BACKEND ИНЖЕНЕР (PLATFORM)",
@@ -58,6 +59,13 @@
         "Background": {
             "title": "Опыт и образование",
             "subtitle": "Мой профессиональный путь и академическая база."
+        },
+        "Blog": {
+            "title": "Блог",
+            "subtitle": "Последние статьи об архитектуре, Android и продуктовой разработке.",
+            "readOnMedium": "Читать на Medium",
+            "fallbackTitle": "Не удалось загрузить статьи",
+            "fallbackDesc": "Похоже, Medium сейчас недоступен."
         }
     }
 }

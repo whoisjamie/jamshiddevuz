@@ -21,6 +21,7 @@ export function SiteHeader() {
         { href: "/projects", label: t('projects') },
         { href: "/skills", label: t('skills') },
         { href: "/about", label: t('background') },
+        { href: "/blog", label: t('blog') },
         { href: "/contact", label: t('contact') },
     ]
 
