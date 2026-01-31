@@ -66,3 +66,18 @@ npx shadcn-ui@latest add [component-name]
 - **Clean Architecture**: Separation of concerns, organized directory structure.
 - **Minimal Dependencies**: Only what's needed.
 - **Dark Mode Default**: Set in `layout.tsx`.
+
+## Design System
+
+**Theme**: Dark Mode by Default (Zinc + Gold Accent).
+
+### Colors
+- **Primary**: Neutral (Zinc 950/50).
+- **Secondary**: Muted Zinc.
+- **Accent**: Muted Gold (Hue 35, `hsl(35 40% 65%)`).
+- **Background**: Deep Zinc (`#0c0c0e` approx).
+
+### Typography
+- **Headings**: `font-bold tracking-tight text-foreground`.
+- **Body**: `leading-7 text-muted-foreground`.
+
