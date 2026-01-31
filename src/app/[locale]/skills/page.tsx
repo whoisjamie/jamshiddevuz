@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function SkillsPage() {
     return (
-        <div className="space-y-10 pt-20">
+        <div className="space-y-10 pt-4">
             <SkillsSection />
             {/* Awards fit well with skills/achievements */}
             <AwardsSection />

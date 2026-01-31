@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function ProjectsPage() {
     return (
-        <div className="pt-20">
+        <div className="pt-4">
             <ProjectsSection />
         </div>
     )
