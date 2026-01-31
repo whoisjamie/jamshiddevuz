@@ -43,7 +43,7 @@ export async function sendContactEmails({ name, email, message }: SendContactEma
 
         // 2. Send Auto-Reply to Sender
         await resend.emails.send({
-            from: CONTACT_FROM_EMAIL,
+            from: `Jamshidbek Portfolio <${CONTACT_FROM_EMAIL}>`,
             to: email, // Reply to the user
             subject: `Thanks for reaching out`,
             html: `

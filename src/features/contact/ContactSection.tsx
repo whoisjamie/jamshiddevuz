@@ -20,11 +20,12 @@ export function ContactSection() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+        const form = e.currentTarget
         setLoading(true)
         setError(null)
         setSuccess(false)
 
-        const formData = new FormData(e.currentTarget)
+        const formData = new FormData(form)
         const data = {
             name: formData.get("name"),
             email: formData.get("email"),
@@ -47,7 +48,7 @@ export function ContactSection() {
 
             setSuccess(true)
             // Reset form (optional, or keep it filled)
-            e.currentTarget.reset()
+            form.reset()
         } catch (err: any) {
             setError(err.message || t('formError'))
         } finally {
