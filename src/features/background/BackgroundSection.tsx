@@ -2,13 +2,15 @@ import { GraduationCap, Briefcase, Calendar, MapPin } from "lucide-react"
 import { Section } from "@/components/common/Section"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { useTranslations } from "next-intl"
 
 export function BackgroundSection() {
+    const t = useTranslations('Sections.Background')
     return (
         <Section
             id="background"
-            title="Background"
-            subtitle="A detailed overview of my academic foundation and professional engineering journey."
+            title={t('title')}
+            subtitle={t('subtitle')}
         >
             <div className="grid gap-8 lg:grid-cols-2">
                 {/* Education Column */}

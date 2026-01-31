@@ -1,9 +1,13 @@
 import Link from "next/link"
-import { MapPin, Download, ArrowRight } from "lucide-react"
+import { MapPin, Download, ArrowRight, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { SITE_CONFIG } from "@/lib/constants"
+import { useTranslations } from "next-intl"
 
 export function Hero() {
+    const t = useTranslations('Hero');
+
     return (
         <section className="container flex min-h-[calc(100vh-4rem)] max-w-screen-xl flex-col items-center justify-center py-12 md:py-24">
             <Card className="relative w-full max-w-[600px] border-border/40 bg-card/60 p-8 text-center backdrop-blur-sm sm:p-12">
@@ -19,23 +23,22 @@ export function Hero() {
                     <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
                         Jamshid
                     </h1>
-                    <p className="font-medium tracking-wide text-accent">
-                        FOUNDER & SOFTWARE ENGINEER (BACKEND / PLATFORM)
+                    <p className="font-medium tracking-wide text-accent uppercase">
+                        {t('role')}
                     </p>
                 </div>
 
                 {/* Location */}
                 <div className="mb-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="h-4 w-4" />
-                    <span>Tashkent, Uzbekistan</span>
+                    <span>{t('location')}</span>
                     <span className="mx-2 text-border">|</span>
-                    <span>Remote-friendly</span>
+                    <span>{t('remote')}</span>
                 </div>
 
                 {/* Bio */}
                 <p className="mx-auto mb-10 max-w-md text-muted-foreground sm:text-lg">
-                    I build scalable backend systems and real-world digital products.
-                    Focused on clean architecture, APIs, and product execution.
+                    {t('bio')}
                 </p>
 
                 {/* Actions */}
@@ -46,7 +49,7 @@ export function Hero() {
                         className="bg-accent text-accent-foreground hover:bg-accent/90"
                     >
                         <Link href="#projects">
-                            View Projects <ArrowRight className="ml-2 h-4 w-4" />
+                            {t('viewProjects')} <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                     </Button>
 
@@ -56,20 +59,46 @@ export function Hero() {
                         size="lg"
                     >
                         <Link href="#contact">
-                            Contact Me
+                            {t('contactMe')}
                         </Link>
                     </Button>
 
-                    <Button
-                        asChild
-                        variant="ghost"
-                        size="lg"
-                        className="text-muted-foreground hover:text-foreground"
-                    >
-                        <Link href="/cv.pdf" target="_blank">
-                            <Download className="mr-2 h-4 w-4" /> CV
-                        </Link>
-                    </Button>
+                    <div className="flex gap-2">
+                        {SITE_CONFIG.cvAvailable ? (
+                            <>
+                                <Button
+                                    asChild
+                                    variant="ghost"
+                                    size="lg"
+                                    className="text-muted-foreground hover:text-foreground"
+                                >
+                                    <Link href={SITE_CONFIG.cvPath} target="_blank" rel="noopener noreferrer">
+                                        <ExternalLink className="mr-2 h-4 w-4" /> {t('viewCv')}
+                                    </Link>
+                                </Button>
+                                <Button
+                                    asChild
+                                    variant="ghost"
+                                    size="lg"
+                                    className="text-muted-foreground hover:text-foreground"
+                                >
+                                    <a href={SITE_CONFIG.cvPath} download>
+                                        <Download className="mr-2 h-4 w-4" /> {t('downloadCv')}
+                                    </a>
+                                </Button>
+                            </>
+                        ) : (
+                            <Button
+                                variant="ghost"
+                                size="lg"
+                                disabled
+                                className="text-muted-foreground opacity-50"
+                                aria-disabled="true"
+                            >
+                                {t('cvUnavailable')}
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </Card>
         </section>

@@ -1,6 +1,8 @@
 "use client"
 
+import * as React from "react"
 import { Mail, MapPin, Download, Send, Github, Linkedin } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Section } from "@/components/common/Section"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,26 +10,64 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
 import Link from "next/link"
+import { SITE_CONFIG } from "@/lib/constants"
 
 export function ContactSection() {
-    const handleSubmit = (e: React.FormEvent) => {
+    const t = useTranslations('Contact')
+    const [loading, setLoading] = React.useState(false)
+    const [success, setSuccess] = React.useState(false)
+    const [error, setError] = React.useState<string | null>(null)
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-        console.log("Form submitted")
+        setLoading(true)
+        setError(null)
+        setSuccess(false)
+
+        const formData = new FormData(e.currentTarget)
+        const data = {
+            name: formData.get("name"),
+            email: formData.get("email"),
+            message: formData.get("message"),
+            website: formData.get("website"), // Honeypot
+        }
+
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            })
+
+            const result = await res.json()
+
+            if (!res.ok || !result.ok) {
+                throw new Error(result.error || t('formError'))
+            }
+
+            setSuccess(true)
+            // Reset form (optional, or keep it filled)
+            e.currentTarget.reset()
+        } catch (err: any) {
+            setError(err.message || t('formError'))
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
         <Section
             id="contact"
-            title="Get in Touch"
-            subtitle="Have a project in mind or want to discuss backend architecture? Let's connect."
+            title={t('title')}
+            subtitle={t('subtitle')}
         >
             <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
                 {/* Contact Info Column */}
                 <div className="flex flex-col justify-center space-y-8">
                     <div className="space-y-4">
-                        <h3 className="text-2xl font-bold">Let&apos;s Connect</h3>
+                        <h3 className="text-2xl font-bold">{t('letsConnect')}</h3>
                         <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
-                            I&apos;m always open to discussing new backend architectures, database optimizations, or just geeking out over API design.
+                            {t('description')}
                         </p>
                     </div>
 
@@ -37,7 +77,7 @@ export function ContactSection() {
                                 <Mail className="h-6 w-6 text-accent" />
                             </div>
                             <div>
-                                <p className="text-sm font-medium text-muted-foreground">Email</p>
+                                <p className="text-sm font-medium text-muted-foreground">{t('emailLabel')}</p>
                                 <a href="mailto:hello@jamshid.dev" className="text-lg font-semibold hover:text-accent">
                                     hello@jamshid.dev
                                 </a>
@@ -49,7 +89,7 @@ export function ContactSection() {
                                 <MapPin className="h-6 w-6 text-accent" />
                             </div>
                             <div>
-                                <p className="text-sm font-medium text-muted-foreground">Location</p>
+                                <p className="text-sm font-medium text-muted-foreground">{t('locationLabel')}</p>
                                 <p className="text-lg font-semibold">Tashkent, Uzbekistan</p>
                             </div>
                         </div>
@@ -69,11 +109,17 @@ export function ContactSection() {
                     </div>
 
                     <div className="pt-2">
-                        <Button className="w-full sm:w-auto" variant="outline" asChild>
-                            <Link href="/cv.pdf">
-                                Download CV <Download className="ml-2 h-4 w-4" />
-                            </Link>
-                        </Button>
+                        {SITE_CONFIG.cvAvailable ? (
+                            <Button className="w-full sm:w-auto" variant="outline" asChild>
+                                <a href={SITE_CONFIG.cvPath} download>
+                                    {t('downloadCv')} <Download className="ml-2 h-4 w-4" />
+                                </a>
+                            </Button>
+                        ) : (
+                            <Button className="w-full sm:w-auto" variant="outline" disabled aria-disabled="true">
+                                Resume Unavailable
+                            </Button>
+                        )}
                     </div>
                 </div>
 
@@ -81,25 +127,55 @@ export function ContactSection() {
                 <Card className="border-border/40 bg-card/60 backdrop-blur-sm">
                     <CardContent className="p-6 sm:p-8">
                         <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Honeypot Field - Hidden */}
+                            <div className="hidden">
+                                <Label htmlFor="website">Website</Label>
+                                <Input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                            </div>
+
                             <div className="space-y-2">
-                                <Label htmlFor="name">Name</Label>
-                                <Input id="name" placeholder="John Doe" className="bg-background/50" />
+                                <Label htmlFor="name">{t('formName')}</Label>
+                                <Input id="name" name="name" placeholder="John Doe" className="bg-background/50" required minLength={2} maxLength={80} />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="email">Email</Label>
-                                <Input id="email" type="email" placeholder="john@example.com" className="bg-background/50" />
+                                <Label htmlFor="email">{t('formEmail')}</Label>
+                                <Input id="email" name="email" type="email" placeholder="john@example.com" className="bg-background/50" required />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="message">Message</Label>
+                                <Label htmlFor="message">{t('formMessage')}</Label>
                                 <Textarea
                                     id="message"
-                                    placeholder="Tell me about your project context, tech stack, and goals..."
+                                    name="message"
+                                    placeholder=""
                                     className="min-h-[120px] bg-background/50"
+                                    required
+                                    minLength={10}
+                                    maxLength={2000}
                                 />
                             </div>
-                            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                                Send Message <Send className="ml-2 h-4 w-4" />
-                            </Button>
+
+                            {error && (
+                                <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+                                    {error}
+                                </div>
+                            )}
+
+                            {success ? (
+                                <div className="rounded-md bg-green-500/10 p-4 text-center text-green-500">
+                                    <p className="font-semibold">{t('formSuccessTitle')}</p>
+                                    <p className="text-sm">{t('formSuccessDesc')}</p>
+                                </div>
+                            ) : (
+                                <Button
+                                    type="submit"
+                                    className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                                    disabled={loading}
+                                >
+                                    {loading ? t('formSending') : (
+                                        <>{t('formSend')} <Send className="ml-2 h-4 w-4" /></>
+                                    )}
+                                </Button>
+                            )}
                         </form>
                     </CardContent>
                 </Card>

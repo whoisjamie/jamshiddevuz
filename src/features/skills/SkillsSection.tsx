@@ -31,12 +31,15 @@ const skillGroups = [
     },
 ]
 
+import { useTranslations } from "next-intl"
+
 export function SkillsSection() {
+    const t = useTranslations('Sections.Skills')
     return (
         <Section
             id="skills"
-            title="Technical Proficiency"
-            subtitle="A comprehensive overview of my current technical stack and tools."
+            title={t('title')}
+            subtitle={t('subtitle')}
         >
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {skillGroups.map((group) => (

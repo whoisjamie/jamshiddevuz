@@ -5,8 +5,11 @@ import { ProjectsSection } from '@/features/projects/ProjectsSection'
 import { SkillsSection } from '@/features/skills/SkillsSection'
 import { AwardsSection } from '@/features/awards/AwardsSection'
 import { ContactSection } from '@/features/contact/ContactSection'
+import { useTranslations } from 'next-intl'
 
 export default function Home() {
+  const t = useTranslations('Sections');
+
   return (
     <>
       <div id="profile">

@@ -1,0 +1,63 @@
+{
+    "Navigation": {
+        "profile": "Profile",
+        "projects": "Projects",
+        "skills": "Skills",
+        "awards": "Awards",
+        "background": "Background",
+        "contact": "Contact"
+    },
+    "Hero": {
+        "role": "FOUNDER & SOFTWARE ENGINEER (BACKEND / PLATFORM)",
+        "location": "Tashkent, Uzbekistan",
+        "remote": "Remote-friendly",
+        "bio": "I build scalable backend systems and real-world digital products. Focused on clean architecture, APIs, and product execution.",
+        "viewProjects": "View Projects",
+        "contactMe": "Contact Me",
+        "viewCv": "View CV",
+        "downloadCv": "Download",
+        "cvUnavailable": "Resume currently unavailable"
+    },
+    "Contact": {
+        "title": "Get in Touch",
+        "subtitle": "Have a project in mind or want to discuss backend architecture? Let's connect.",
+        "letsConnect": "Let's Connect",
+        "description": "I'm always open to discussing new backend architectures, database optimizations, or just geeking out over API design.",
+        "emailLabel": "Email",
+        "locationLabel": "Location",
+        "downloadCv": "Download CV",
+        "formName": "Name",
+        "formEmail": "Email",
+        "formMessage": "Message",
+        "formSend": "Send Message",
+        "formSending": "Sending...",
+        "formSuccessTitle": "Message Sent!",
+        "formSuccessDesc": "I'll get back to you soon.",
+        "formError": "Something went wrong. Please try again."
+    },
+    "Footer": {
+        "copyright": "© {year} Jamshidbek. Built with Next.js & shadcn/ui.",
+        "github": "GitHub",
+        "linkedin": "LinkedIn",
+        "x": "X",
+        "cv": "CV"
+    },
+    "Sections": {
+        "Projects": {
+            "title": "Selected Works",
+            "subtitle": "A collection of scalable systems and digital products."
+        },
+        "Skills": {
+            "title": "Technical Proficiency",
+            "subtitle": "A comprehensive overview of my current technical stack and tools."
+        },
+        "Awards": {
+            "title": "Awards & Highlights",
+            "subtitle": "Recognition for technical excellence and community impact."
+        },
+        "Background": {
+            "title": "Background",
+            "subtitle": "My professional journey and education."
+        }
+    }
+}

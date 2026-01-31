@@ -1,0 +1,63 @@
+{
+    "Navigation": {
+        "profile": "Profil",
+        "projects": "Loyihalar",
+        "skills": "Ko'nikmalar",
+        "awards": "Yutuqlar",
+        "background": "Tajriba",
+        "contact": "Aloqa"
+    },
+    "Hero": {
+        "role": "ASOSCHI VA DASTURIY MUHANDIS (BACKEND / PLATFORM)",
+        "location": "Tashkent, O'zbekiston",
+        "remote": "Masofaviy ish",
+        "bio": "Men kengaytiriladigan backend tizimlari va real raqamli mahsulotlarni yarataman. Toza arxitektura, API va mahsulot sifatiga e'tibor qarataman.",
+        "viewProjects": "Loyihalarni ko'rish",
+        "contactMe": "Bog'lanish",
+        "viewCv": "CV ni ko'rish",
+        "downloadCv": "Yuklab olish",
+        "cvUnavailable": "Rezyume hozirda mavjud emas"
+    },
+    "Contact": {
+        "title": "Bog'lanish",
+        "subtitle": "Loyihangiz bormi yoki backend arxitekturasini muhokama qilmoqchimisiz? Keling, gaplashamiz.",
+        "letsConnect": "Keling, bog'lanamiz",
+        "description": "Men har doim yangi backend arxitekturalari, ma'lumotlar bazasini optimallashtirish yoki API dizayni haqida suhbatlashishga tayyorman.",
+        "emailLabel": "Email",
+        "locationLabel": "Joylashuv",
+        "downloadCv": "CV ni yuklab olish",
+        "formName": "Ism",
+        "formEmail": "Email",
+        "formMessage": "Xabar",
+        "formSend": "Xabar yuborish",
+        "formSending": "Yuborilmoqda...",
+        "formSuccessTitle": "Xabar yuborildi!",
+        "formSuccessDesc": "Tez orada sizga javob beraman.",
+        "formError": "Xatolik yuz berdi. Iltimos, qayta urinib ko'ring."
+    },
+    "Footer": {
+        "copyright": "© {year} Jamshidbek. Next.js & shadcn/ui asosida yaratilgan.",
+        "github": "GitHub",
+        "linkedin": "LinkedIn",
+        "x": "X",
+        "cv": "CV"
+    },
+    "Sections": {
+        "Projects": {
+            "title": "Tanlangan ishlar",
+            "subtitle": "Kengaytiriladigan tizimlar va raqamli mahsulotlar to'plami."
+        },
+        "Skills": {
+            "title": "Texnik ko'nikmalar",
+            "subtitle": "Joriy texnik stek va vositalarim haqida umumiy ma'lumot."
+        },
+        "Awards": {
+            "title": "Yutuqlar va e'tiroflar",
+            "subtitle": "Texnik mukammallik va jamoatchilikka ta'siri uchun e'tirof."
+        },
+        "Background": {
+            "title": "Tajriba va Ta'lim",
+            "subtitle": "Mening professional yo'lim va akademik bazam."
+        }
+    }
+}

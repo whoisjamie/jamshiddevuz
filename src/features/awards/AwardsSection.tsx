@@ -41,12 +41,15 @@ const awards = [
     },
 ]
 
+import { useTranslations } from "next-intl"
+
 export function AwardsSection() {
+    const t = useTranslations('Sections.Awards')
     return (
         <Section
             id="awards"
-            title="Awards & Highlights"
-            subtitle="Recognition for technical excellence and community impact."
+            title={t('title')}
+            subtitle={t('subtitle')}
         >
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {awards.map((award, index) => (

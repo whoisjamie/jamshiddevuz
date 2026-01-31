@@ -8,12 +8,15 @@ import { Button } from "@/components/ui/button"
 import { projects } from "@/content/projects"
 import { cn } from "@/lib/utils"
 
+import { useTranslations } from "next-intl"
+
 export function ProjectsSection() {
+    const t = useTranslations('Sections.Projects')
     return (
         <Section
             id="projects"
-            title="Selected Works"
-            subtitle="A collection of high-performance backend systems, microservices architectures, and scalable solutions."
+            title={t('title')}
+            subtitle={t('subtitle')}
         >
             <div className="grid gap-6 lg:grid-cols-2">
                 {projects.map((project, index) => (
