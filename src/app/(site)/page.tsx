@@ -1,5 +1,10 @@
 import { Hero } from '@/features/home/hero'
 import { Section } from '@/components/common/Section'
+import { BackgroundSection } from '@/features/background/BackgroundSection'
+import { ProjectsSection } from '@/features/projects/ProjectsSection'
+import { SkillsSection } from '@/features/skills/SkillsSection'
+import { AwardsSection } from '@/features/awards/AwardsSection'
+import { ContactSection } from '@/features/contact/ContactSection'
 
 export default function Home() {
   return (
@@ -8,17 +13,15 @@ export default function Home() {
         <Hero />
       </div>
 
-      <Section id="projects" title="Projects" subtitle="Selected works.">
-        <p className="text-center text-muted-foreground">Projects content coming soon...</p>
-      </Section>
+      <ProjectsSection />
 
-      <Section id="background" title="Background" subtitle="Experience & Education.">
-        <p className="text-center text-muted-foreground">Background content coming soon...</p>
-      </Section>
+      <SkillsSection />
 
-      <Section id="contact" title="Contact" subtitle="Get in touch.">
-        <p className="text-center text-muted-foreground">Contact form coming soon...</p>
-      </Section>
+      <AwardsSection />
+
+      <BackgroundSection />
+
+      <ContactSection />
     </>
   )
 }
