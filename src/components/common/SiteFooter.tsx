@@ -20,9 +20,10 @@ export function SiteFooter() {
                 </p>
 
                 <div className="flex items-center justify-center gap-4 md:justify-end">
-                    <NavLink href="#" aria-label="GitHub">{t('github')}</NavLink>
-                    <NavLink href="#" aria-label="LinkedIn">{t('linkedin')}</NavLink>
-                    <NavLink href="#" aria-label="X">{t('x')}</NavLink>
+                    <NavLink href={SITE_CONFIG.links.github} aria-label="GitHub">{t('github')}</NavLink>
+                    <NavLink href={SITE_CONFIG.links.linkedin} aria-label="LinkedIn">{t('linkedin')}</NavLink>
+                    <NavLink href={SITE_CONFIG.links.telegram} aria-label="Telegram">{t('telegram')}</NavLink>
+                    <NavLink href={SITE_CONFIG.links.twitter} aria-label="X">{t('x')}</NavLink>
                     {SITE_CONFIG.cvAvailable && (
                         <NavLink href={SITE_CONFIG.cvPath} download>{t('cv')}</NavLink>
                     )}

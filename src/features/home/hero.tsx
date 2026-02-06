@@ -1,7 +1,7 @@
 import { Link } from "@/navigation"
-import Image from "next/image"
-import { MapPin, Download, ArrowRight, ExternalLink, User } from "lucide-react"
+import { MapPin, Download, ArrowRight, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { MorphingCard } from "./MorphingCard"
 import { Card } from "@/components/ui/card"
 import { SITE_CONFIG } from "@/lib/constants"
 import { useTranslations } from "next-intl"
@@ -19,7 +19,7 @@ export function Hero() {
                             {t('role')}
                         </div>
                         <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-6xl md:text-7xl">
-                            Jamshid <br className="hidden lg:block" />
+                            Jamshidbek <br className="hidden lg:block" />
                             <span className="text-accent">Boynazarov</span>
                         </h1>
                     </div>
@@ -81,29 +81,7 @@ export function Hero() {
 
                 {/* Right: Visual/Image */}
                 <div className="hidden items-center justify-center lg:flex">
-                    {/* Picture Placeholder / Card */}
-                    <div className="group relative aspect-square w-full max-w-[400px] overflow-hidden rounded-2xl border border-border/40 bg-card/30 p-2 shadow-2xl backdrop-blur-sm grayscale hover:grayscale-0 transition-all duration-700 ease-in-out">
-                        <div className="relative h-full w-full overflow-hidden rounded-xl bg-muted/20">
-                            {/* Fallback pattern if image is missing, but prioritizing the Image component */}
-                            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-accent/5 to-background z-0">
-                                <User className="h-32 w-32 text-accent/20" />
-                            </div>
-
-                            {/* Assuming me.png will be placed in public/me.png */}
-                            <Image
-                                src="/me.png"
-                                alt="Jamshid Boynazarov"
-                                fill
-                                priority
-                                className="object-cover z-10 transition-transform duration-500 group-hover:scale-105"
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            />
-
-                            {/* Decorative Elements - visible if image fails or behind transparent parts */}
-                            <div className="absolute -right-12 -top-12 h-64 w-64 rounded-full bg-accent/5 blur-3xl z-0" />
-                            <div className="absolute -bottom-12 -left-12 h-64 w-64 rounded-full bg-primary/5 blur-3xl z-0" />
-                        </div>
-                    </div>
+                    <MorphingCard />
                 </div>
             </div>
         </section>

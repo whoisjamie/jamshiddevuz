@@ -9,10 +9,11 @@
         "blog": "Blog"
     },
     "Hero": {
-        "role": "ASOSCHI VA DASTURIY MUHANDIS (BACKEND / PLATFORM)",
-        "location": "Tashkent, O'zbekiston",
+        "role": "Mobil Dasturchi / Dasturiy Muhandis",
+        "location": "Namangan, O'zbekiston",
         "remote": "Masofaviy ish",
-        "bio": "Men kengaytiriladigan backend tizimlari va real raqamli mahsulotlarni yarataman. Toza arxitektura, API va mahsulot sifatiga e'tibor qarataman.",
+        "bio": "Men toza va ishonchli Android ilovalarini yaratishga qaratilgan mobil dasturchiman. Men mustahkam arxitektura, tushunarli kod va real dunyoda ishlaydigan mahsulotlarga e'tibor qarataman.",
+        "longBio": "Men Android dasturlashga ixtisoslashgan mobil dasturchiman. Asosiy e'tiborim toza arxitektura va uzoq muddatli barqarorlikka qaratilgan. Men faqat funksiyani chiqarib yuborish emas, balki aniqlik, samaradorlik va real foydalanish qulayligiga urg'u beraman.\n\nMen mahsulotga yaqin ishlashni, o'ylangan texnik qarorlar qabul qilishni va boshqa dasturchilar tushunadigan hamda kengaytirib oladigan kod yozishni yoqtiraman. Maqsadim — yaxshi kengayadigan, ishlab chiqarishda barqaror bo'lgan va vaqt o'tishi bilan rivojlantirish oson bo'lgan mobil ilovalar yaratish.",
         "viewProjects": "Loyihalarni ko'rish",
         "contactMe": "Bog'lanish",
         "viewCv": "CV ni ko'rish",
@@ -41,12 +42,51 @@
         "github": "GitHub",
         "linkedin": "LinkedIn",
         "x": "X",
+        "telegram": "Telegram",
         "cv": "CV"
     },
     "Sections": {
         "Projects": {
             "title": "Tanlangan ishlar",
-            "subtitle": "Kengaytiriladigan tizimlar va raqamli mahsulotlar to'plami."
+            "subtitle": "Kengaytiriladigan tizimlar va raqamli mahsulotlar to'plami.",
+            "items": {
+                "job-matching-platform": {
+                    "title": "Ish Qidirish Platformasi",
+                    "description": "10 mingdan ortiq nomzodlarni samarali moslashtiruvchi yuqori yuklamali tizim.",
+                    "details": {
+                        "problem": "Eski tizim ish yarmarkalarida 500 ta bir vaqtning o'zidagi so'rovlarda ishlamay qolardi.",
+                        "solution": "Go, gRPC va optimallashtirilgan Postgres so'rovlari bilan mikroservislar qayta ishlab chiqildi.",
+                        "outcome": "Kechikish 40% ga kamaytirildi va yuqori yuklanish paytida 99.99% ishlash vaqti ta'minlandi."
+                    }
+                },
+                "event-management-engine": {
+                    "title": "Tadbirlarni Boshqarish Tizimi",
+                    "description": "Katta trafik oqimlarini boshqaradigan real vaqt rejimidagi chipta sotish tizimi.",
+                    "details": {
+                        "problem": "Mashhur artistlar uchun chipta sotuvida ortiqcha sotish va ma'lumotlar bazasi qotib qolishi.",
+                        "solution": "Node.js hodisalar halqasi, Redis navbatlari va AWS Lambda joriy etildi.",
+                        "outcome": "50 mingdan ortiq foydalanuvchi uchun uzluksiz ishlash va 100% aniq chipta taqsimoti."
+                    }
+                },
+                "telegram-crypto-wallet": {
+                    "title": "Telegram Kripto Hamyoni",
+                    "description": "Telegram UI ichida to'g'ridan-to'g'ri integratsiyalashgan kripto hamyon.",
+                    "details": {
+                        "problem": "Foydalanuvchilar tashqi hamyon ilovalarini murakkab va chatlardan ajralgan deb topishdi.",
+                        "solution": "React va Python backend (TON SDK) yordamida TWA (Telegram Web App) yaratildi.",
+                        "outcome": "Birinchi oyda 5 ming kunlik faol foydalanuvchi va 4.8/5 reytingga erishildi."
+                    }
+                },
+                "distributed-caching-layer": {
+                    "title": "Taqsimlangan Kesh Qatlami",
+                    "description": "O'qish og'irligi yuqori bo'lgan ish yuklari uchun optimallashtirilgan maxsus xotira ombori.",
+                    "details": {
+                        "problem": "Tayyor yechimlar maxsus mikroservislar uchun juda ko'p resurs talab qildi.",
+                        "solution": "Rust va Tokio yordamida asinxron I/O uchun maxsus sharding algoritmi ishlab chiqildi.",
+                        "outcome": "So'rovlarning 95 foizi uchun sub-millisekund javob vaqtiga erishildi."
+                    }
+                }
+            }
         },
         "Skills": {
             "title": "Texnik ko'nikmalar",
@@ -58,7 +98,43 @@
         },
         "Background": {
             "title": "Tajriba va Ta'lim",
-            "subtitle": "Mening professional yo'lim va akademik bazam."
+            "subtitle": "Mening professional yo'lim va akademik bazam.",
+            "educationTitle": "Ta'lim",
+            "experienceTitle": "Tajriba",
+            "education": {
+                "masters": {
+                    "degree": "Kompyuter fanlari magistri",
+                    "school": "Stenford Universiteti",
+                    "year": "2018 - 2020",
+                    "location": "Stenford, AQSh"
+                },
+                "bachelors": {
+                    "degree": "Dasturiy injiniring bakalavri",
+                    "school": "Waterloo Universiteti",
+                    "year": "2013 - 2018",
+                    "location": "Waterloo, Kanada"
+                }
+            },
+            "experience": {
+                "stripe": {
+                    "role": "Katta Backend Muhandis",
+                    "company": "@ Stripe",
+                    "year": "2021 - HOZIRGI KUN",
+                    "description": "Kuniga 1 milliondan ortiq tranzaksiyalarni amalga oshiradigan to'lov shlyuzlari arxitekturasini ishlab chiqdim. Eski monolit tizimni mikroservislarga o'tkazish uchun 4 nafar muhandisdan iborat jamoaga rahbarlik qildim."
+                },
+                "uber": {
+                    "role": "Dasturiy Muhandis",
+                    "company": "@ Uber",
+                    "year": "2019 - 2021",
+                    "description": "Moslashtirish algoritmlarini optimallashtirib, kechikishni 15% ga kamaytirdim. WebSocket yordamida real vaqt rejimida haydovchilarni kuzatish funksiyalarini joriy qildim."
+                },
+                "shopify": {
+                    "role": "Backend Intern",
+                    "company": "@ Shopify",
+                    "year": "2018",
+                    "description": "Savdogarlar paneli uchun backend API va asosiy mahsulot funksiyalarini yaratdim."
+                }
+            }
         },
         "Blog": {
             "title": "Blog",

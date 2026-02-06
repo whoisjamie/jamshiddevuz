@@ -1,33 +1,38 @@
-import { Server, Layout, Cloud, Database, Terminal, Settings } from "lucide-react"
+import { Server, Layout, Database, Terminal, Smartphone, Code2 } from "lucide-react"
 import { Section } from "@/components/common/Section"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
 const skillGroups = [
     {
-        title: "Backend",
+        title: "Mobile Development",
+        icon: Smartphone,
+        skills: ["Android SDK", "Kotlin", "Java", "Jetpack Compose", "Flutter", "Clean Architecture", "MVVM/MVI", "Coroutines", "Dagger/Hilt", "Retrofit"],
+    },
+    {
+        title: "Programming Languages",
+        icon: Code2,
+        skills: ["Kotlin", "Java", "Python", "Go", "JavaScript", "SQL"],
+    },
+    {
+        title: "Backend & Systems",
         icon: Server,
-        skills: ["Go", "Node.js", "NestJS", "Python", "gRPC", "REST APIs"],
-    },
-    {
-        title: "Frontend",
-        icon: Layout,
-        skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Shadcn/UI"],
-    },
-    {
-        title: "Infrastructure",
-        icon: Cloud,
-        skills: ["Docker", "Kubernetes", "AWS", "Terraform", "CI/CD"],
+        skills: ["Python (Django/FastAPI)", "Go", "REST APIs", "System Design", "Microservices"],
     },
     {
         title: "Databases",
         icon: Database,
-        skills: ["PostgreSQL", "Redis", "MongoDB", "Elasticsearch"],
+        skills: ["PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Room"],
     },
     {
-        title: "Tools & Environment",
+        title: "Frontend (Foundational)",
+        icon: Layout,
+        skills: ["HTML/CSS", "JavaScript", "React", "Next.js"],
+    },
+    {
+        title: "Tools & DevOps",
         icon: Terminal,
-        skills: ["Git", "Linux", "Nginx", "Grafana", "Prometheus"],
+        skills: ["Git", "CI/CD", "Docker", "Gradle", "Android Studio"],
     },
 ]
 

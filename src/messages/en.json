@@ -9,10 +9,11 @@
         "blog": "Blog"
     },
     "Hero": {
-        "role": "FOUNDER & SOFTWARE ENGINEER (BACKEND / PLATFORM)",
-        "location": "Tashkent, Uzbekistan",
+        "role": "Mobile Developer / Software Engineer",
+        "location": "Namangan, Uzbekistan",
         "remote": "Remote-friendly",
-        "bio": "I build scalable backend systems and real-world digital products. Focused on clean architecture, APIs, and product execution.",
+        "bio": "I’m a mobile developer focused on building clean, reliable Android applications. I care about solid architecture, maintainable code, and shipping products that actually work in the real world.",
+        "longBio": "I’m a mobile developer specializing in Android development, with a strong focus on clean architecture and long-term maintainability. I build applications with an emphasis on clarity, performance, and real-world usability — not just getting features out the door.\n\nI enjoy working close to the product, making thoughtful technical decisions, and writing code that other developers can understand and extend. My goal is to build mobile apps that scale well, stay stable in production, and are easy to evolve over time.",
         "viewProjects": "View Projects",
         "contactMe": "Contact Me",
         "viewCv": "View CV",
@@ -41,12 +42,51 @@
         "github": "GitHub",
         "linkedin": "LinkedIn",
         "x": "X",
+        "telegram": "Telegram",
         "cv": "CV"
     },
     "Sections": {
         "Projects": {
             "title": "Selected Works",
-            "subtitle": "A collection of scalable systems and digital products."
+            "subtitle": "A collection of scalable systems and digital products.",
+            "items": {
+                "job-matching-platform": {
+                    "title": "Job Matching Platform",
+                    "description": "High-concurrency hiring system matching 10k+ candidates efficiently.",
+                    "details": {
+                        "problem": "Legacy system crashed under 500 concurrent requests during hiring fairs.",
+                        "solution": "Re-engineered microservices with Go, gRPC, and optimized Postgres queries.",
+                        "outcome": "Reduced latency by 40% and achieved 99.99% uptime during peak load."
+                    }
+                },
+                "event-management-engine": {
+                    "title": "Event Management Engine",
+                    "description": "Real-time ticketing engine handling massive traffic spikes.",
+                    "details": {
+                        "problem": "Ticket overselling and database locks during high-demand artist releases.",
+                        "solution": "Implemented Node.js event loops, Redis queues for buffering, and AWS Lambda.",
+                        "outcome": "Zero downtime and 100% accurate ticket allocation for 50k+ concurrent users."
+                    }
+                },
+                "telegram-crypto-wallet": {
+                    "title": "Telegram Crypto Wallet",
+                    "description": "Seamless crypto wallet integration directly within Telegram UI.",
+                    "details": {
+                        "problem": "Users finding external wallet apps too complex and disconnected from chats.",
+                        "solution": "Built TWA (Telegram Web App) with React and Python backend interacting with TON SDK.",
+                        "outcome": "Reached 5k Daily Active Users in the first month with 4.8/5 user rating."
+                    }
+                },
+                "distributed-caching-layer": {
+                    "title": "Distributed Caching Layer",
+                    "description": "Custom in-memory key-value store optimized for read-heavy workloads.",
+                    "details": {
+                        "problem": "Off-the-shelf solutions had too much overhead for specific micro-services.",
+                        "solution": "Designed a custom sharding algorithm using Rust and Tokio for async I/O.",
+                        "outcome": "Achieved sub-millisecond response times for 95th percentile of requests."
+                    }
+                }
+            }
         },
         "Skills": {
             "title": "Technical Proficiency",
@@ -58,7 +98,43 @@
         },
         "Background": {
             "title": "Background",
-            "subtitle": "My professional journey and education."
+            "subtitle": "My professional journey and education.",
+            "educationTitle": "Education",
+            "experienceTitle": "Experience",
+            "education": {
+                "masters": {
+                    "degree": "Master of Science in Computer Science",
+                    "school": "Stanford University",
+                    "year": "2018 - 2020",
+                    "location": "Stanford, CA"
+                },
+                "bachelors": {
+                    "degree": "Bachelor of Science in Software Engineering",
+                    "school": "University of Waterloo",
+                    "year": "2013 - 2018",
+                    "location": "Waterloo, ON"
+                }
+            },
+            "experience": {
+                "stripe": {
+                    "role": "Senior Backend Engineer",
+                    "company": "@ Stripe",
+                    "year": "2021 - PRESENT",
+                    "description": "Architected scalable payment gateways handling 1M+ transactions daily. Led a team of 4 engineers to migrate legacy monolith to microservices."
+                },
+                "uber": {
+                    "role": "Software Engineer",
+                    "company": "@ Uber",
+                    "year": "2019 - 2021",
+                    "description": "Optimized matching algorithms reducing latency by 15%. Implemented real-time driver tracking features using WebSocket."
+                },
+                "shopify": {
+                    "role": "Backend Intern",
+                    "company": "@ Shopify",
+                    "year": "2018",
+                    "description": "Built backend APIs and core product features for merchant dashboard."
+                }
+            }
         },
         "Blog": {
             "title": "Blog",

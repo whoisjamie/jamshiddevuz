@@ -38,9 +38,9 @@ export function ProjectsSection() {
                         </div>
 
                         <CardHeader>
-                            <CardTitle className="text-xl">{project.title}</CardTitle>
+                            <CardTitle className="text-xl">{t(`items.${project.slug}.title`)}</CardTitle>
                             <CardDescription className="line-clamp-2 text-base">
-                                {project.description}
+                                {t(`items.${project.slug}.description`)}
                             </CardDescription>
                         </CardHeader>
 
@@ -51,7 +51,7 @@ export function ProjectsSection() {
                                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                     <div>
                                         <span className="font-semibold text-foreground">Problem</span>
-                                        <p className="mt-1 text-muted-foreground leading-relaxed">{project.details.problem}</p>
+                                        <p className="mt-1 text-muted-foreground leading-relaxed">{t(`items.${project.slug}.details.problem`)}</p>
                                     </div>
                                 </div>
 
@@ -59,7 +59,7 @@ export function ProjectsSection() {
                                     <Zap className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                     <div>
                                         <span className="font-semibold text-foreground">Built With</span>
-                                        <p className="mt-1 text-muted-foreground leading-relaxed">{project.details.solution}</p>
+                                        <p className="mt-1 text-muted-foreground leading-relaxed">{t(`items.${project.slug}.details.solution`)}</p>
                                     </div>
                                 </div>
 
@@ -67,7 +67,7 @@ export function ProjectsSection() {
                                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                     <div>
                                         <span className="font-semibold text-foreground">Outcome</span>
-                                        <p className="mt-1 text-muted-foreground leading-relaxed">{project.details.outcome}</p>
+                                        <p className="mt-1 text-muted-foreground leading-relaxed">{t(`items.${project.slug}.details.outcome`)}</p>
                                     </div>
                                 </div>
                             </div>

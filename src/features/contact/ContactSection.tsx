@@ -82,8 +82,8 @@ export function ContactSection() {
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-muted-foreground">{t('emailLabel')}</p>
-                                <a href="mailto:hello@jamshid.dev" className="text-base font-semibold hover:text-accent">
-                                    hello@jamshid.dev
+                                <a href={SITE_CONFIG.links.email} className="text-base font-semibold hover:text-accent">
+                                    jamshidboynazarov0@gmail.com
                                 </a>
                             </div>
                         </div>
@@ -94,19 +94,24 @@ export function ContactSection() {
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-muted-foreground">{t('locationLabel')}</p>
-                                <p className="text-base font-semibold">Tashkent, Uzbekistan</p>
+                                <p className="text-base font-semibold">Namangan, Uzbekistan</p>
                             </div>
                         </div>
 
                         <div className="flex gap-4 pt-2">
-                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent">
-                                <Link href="#" aria-label="GitHub">
+                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent" asChild>
+                                <Link href={SITE_CONFIG.links.github} aria-label="GitHub" target="_blank">
                                     <Github className="h-4 w-4" />
                                 </Link>
                             </Button>
-                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent">
-                                <Link href="#" aria-label="LinkedIn">
+                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent" asChild>
+                                <Link href={SITE_CONFIG.links.linkedin} aria-label="LinkedIn" target="_blank">
                                     <Linkedin className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="icon" className="h-9 w-9 text-muted-foreground hover:text-accent" asChild>
+                                <Link href={SITE_CONFIG.links.telegram} aria-label="Telegram" target="_blank">
+                                    <Send className="h-4 w-4" />
                                 </Link>
                             </Button>
                         </div>
