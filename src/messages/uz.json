@@ -102,37 +102,25 @@
             "educationTitle": "Ta'lim",
             "experienceTitle": "Tajriba",
             "education": {
-                "masters": {
-                    "degree": "Kompyuter fanlari magistri",
-                    "school": "Stenford Universiteti",
-                    "year": "2018 - 2020",
-                    "location": "Stenford, AQSh"
-                },
-                "bachelors": {
-                    "degree": "Dasturiy injiniring bakalavri",
-                    "school": "Waterloo Universiteti",
-                    "year": "2013 - 2018",
-                    "location": "Waterloo, Kanada"
+                "dongseo": {
+                    "degree": "Dasturiy Injiniring Bakalavri",
+                    "school": "Dongseo Universiteti",
+                    "year": "2021 - 2025",
+                    "location": "Pusan, Janubiy Koreya"
                 }
             },
             "experience": {
-                "stripe": {
-                    "role": "Katta Backend Muhandis",
-                    "company": "@ Stripe",
-                    "year": "2021 - HOZIRGI KUN",
-                    "description": "Kuniga 1 milliondan ortiq tranzaksiyalarni amalga oshiradigan to'lov shlyuzlari arxitekturasini ishlab chiqdim. Eski monolit tizimni mikroservislarga o'tkazish uchun 4 nafar muhandisdan iborat jamoaga rahbarlik qildim."
+                "venue": {
+                    "role": "Dasturchi",
+                    "company": "OQSHOM Venue",
+                    "year": "Fev 2025 - Iyul 2025 • Masofaviy",
+                    "description": "To'ylar va tadbirlarni bron qilish hamda ichki boshqaruv tizimlari uchun Telegram botlar, veb-saytlar va ilovalar ishlab chiqdim."
                 },
-                "uber": {
-                    "role": "Dasturiy Muhandis",
-                    "company": "@ Uber",
-                    "year": "2019 - 2021",
-                    "description": "Moslashtirish algoritmlarini optimallashtirib, kechikishni 15% ga kamaytirdim. WebSocket yordamida real vaqt rejimida haydovchilarni kuzatish funksiyalarini joriy qildim."
-                },
-                "shopify": {
-                    "role": "Backend Intern",
-                    "company": "@ Shopify",
-                    "year": "2018",
-                    "description": "Savdogarlar paneli uchun backend API va asosiy mahsulot funksiyalarini yaratdim."
+                "freelance": {
+                    "role": "Frilanser Android Dasturchi",
+                    "company": "Mustaqil ish",
+                    "year": "2022 - 2024",
+                    "description": "Turli mijozlar uchun kichik va o'rta hajmdagi native Android ilovalarni yaratdim, asosiy e'tibor dizayn va funksionallikka qaratildi."
                 }
             }
         },

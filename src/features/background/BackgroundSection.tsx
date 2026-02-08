@@ -27,31 +27,14 @@ export function BackgroundSection() {
                                 <div className="relative">
                                     <span className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-accent bg-background" />
                                     <div className="space-y-1">
-                                        <h4 className="text-lg font-semibold">{t('education.masters.degree')}</h4>
-                                        <p className="text-accent">{t('education.masters.school')}</p>
+                                        <h4 className="text-lg font-semibold">{t('education.dongseo.degree')}</h4>
+                                        <p className="text-accent">{t('education.dongseo.school')}</p>
                                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                                             <span className="flex items-center gap-1">
-                                                <Calendar className="h-3 w-3" /> {t('education.masters.year')}
+                                                <Calendar className="h-3 w-3" /> {t('education.dongseo.year')}
                                             </span>
                                             <span className="flex items-center gap-1">
-                                                <MapPin className="h-3 w-3" /> {t('education.masters.location')}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Education Item 2 */}
-                                <div className="relative">
-                                    <span className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-accent bg-background" />
-                                    <div className="space-y-1">
-                                        <h4 className="text-lg font-semibold">{t('education.bachelors.degree')}</h4>
-                                        <p className="text-accent">{t('education.bachelors.school')}</p>
-                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                                            <span className="flex items-center gap-1">
-                                                <Calendar className="h-3 w-3" /> {t('education.bachelors.year')}
-                                            </span>
-                                            <span className="flex items-center gap-1">
-                                                <MapPin className="h-3 w-3" /> {t('education.bachelors.location')}
+                                                <MapPin className="h-3 w-3" /> {t('education.dongseo.location')}
                                             </span>
                                         </div>
                                     </div>
@@ -77,13 +60,13 @@ export function BackgroundSection() {
                                     <span className="absolute -left-[29px] top-1 h-4 w-4 rounded-full bg-accent ring-4 ring-background" />
                                     <div className="space-y-2">
                                         <h4 className="text-lg font-semibold">
-                                            {t('experience.stripe.role')} <span className="text-muted-foreground">{t('experience.stripe.company')}</span>
+                                            {t('experience.venue.role')} <span className="text-muted-foreground">@ {t('experience.venue.company')}</span>
                                         </h4>
                                         <Badge variant="secondary" className="rounded-sm text-xs font-normal">
-                                            {t('experience.stripe.year')}
+                                            {t('experience.venue.year')}
                                         </Badge>
                                         <p className="border-l-2 border-accent/20 pl-4 text-sm leading-relaxed text-muted-foreground">
-                                            {t('experience.stripe.description')}
+                                            {t('experience.venue.description')}
                                         </p>
                                     </div>
                                 </div>
@@ -93,29 +76,13 @@ export function BackgroundSection() {
                                     <span className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-accent bg-background" />
                                     <div className="space-y-2">
                                         <h4 className="text-lg font-semibold">
-                                            {t('experience.uber.role')} <span className="text-muted-foreground">{t('experience.uber.company')}</span>
+                                            {t('experience.freelance.role')} <span className="text-muted-foreground">@ {t('experience.freelance.company')}</span>
                                         </h4>
                                         <Badge variant="secondary" className="rounded-sm text-xs font-normal">
-                                            {t('experience.uber.year')}
+                                            {t('experience.freelance.year')}
                                         </Badge>
                                         <p className="border-l-2 border-muted pl-4 text-sm leading-relaxed text-muted-foreground">
-                                            {t('experience.uber.description')}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Experience Item 3 */}
-                                <div className="relative">
-                                    <span className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-accent bg-background" />
-                                    <div className="space-y-2">
-                                        <h4 className="text-lg font-semibold">
-                                            {t('experience.shopify.role')} <span className="text-muted-foreground">{t('experience.shopify.company')}</span>
-                                        </h4>
-                                        <Badge variant="secondary" className="rounded-sm text-xs font-normal">
-                                            {t('experience.shopify.year')}
-                                        </Badge>
-                                        <p className="border-l-2 border-muted pl-4 text-sm leading-relaxed text-muted-foreground">
-                                            {t('experience.shopify.description')}
+                                            {t('experience.freelance.description')}
                                         </p>
                                     </div>
                                 </div>

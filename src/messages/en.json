@@ -102,37 +102,25 @@
             "educationTitle": "Education",
             "experienceTitle": "Experience",
             "education": {
-                "masters": {
-                    "degree": "Master of Science in Computer Science",
-                    "school": "Stanford University",
-                    "year": "2018 - 2020",
-                    "location": "Stanford, CA"
-                },
-                "bachelors": {
+                "dongseo": {
                     "degree": "Bachelor of Science in Software Engineering",
-                    "school": "University of Waterloo",
-                    "year": "2013 - 2018",
-                    "location": "Waterloo, ON"
+                    "school": "Dongseo University",
+                    "year": "2021 - 2025",
+                    "location": "Busan, South Korea"
                 }
             },
             "experience": {
-                "stripe": {
-                    "role": "Senior Backend Engineer",
-                    "company": "@ Stripe",
-                    "year": "2021 - PRESENT",
-                    "description": "Architected scalable payment gateways handling 1M+ transactions daily. Led a team of 4 engineers to migrate legacy monolith to microservices."
+                "venue": {
+                    "role": "Software Developer",
+                    "company": "OQSHOM Venue",
+                    "year": "Feb 2025 - July 2025 • Remote",
+                    "description": "Developed Telegram bots, websites, and internal applications for reservation and management of weddings and events."
                 },
-                "uber": {
-                    "role": "Software Engineer",
-                    "company": "@ Uber",
-                    "year": "2019 - 2021",
-                    "description": "Optimized matching algorithms reducing latency by 15%. Implemented real-time driver tracking features using WebSocket."
-                },
-                "shopify": {
-                    "role": "Backend Intern",
-                    "company": "@ Shopify",
-                    "year": "2018",
-                    "description": "Built backend APIs and core product features for merchant dashboard."
+                "freelance": {
+                    "role": "Freelance Android Developer",
+                    "company": "Self-Employed",
+                    "year": "2022 - 2024",
+                    "description": "Developed small to medium-sized native Android applications for various clients, focusing on clean UI and functionality."
                 }
             }
         },
