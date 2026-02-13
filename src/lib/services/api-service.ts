@@ -41,6 +41,12 @@ export async function getProjects(locale: string): Promise<Project[]> {
             return staticProjects
         }
 
+        // FALLBACK: If API returns empty list, use static content
+        if (data.length === 0) {
+            console.warn('API returned empty list. Using static content as fallback.')
+            return staticProjects
+        }
+
         // Map API response to internal Project interface
         return data.map((item: ApiProject) => ({
             slug: item.slug,
