@@ -41,9 +41,9 @@ export async function getProjects(locale: string): Promise<Project[]> {
             return staticProjects
         }
 
-        // FALLBACK: If API returns empty list, use static content
         if (data.length === 0) {
             console.warn('API returned empty list. Using static content as fallback.')
+            console.log('Static Projects available:', staticProjects?.length)
             return staticProjects
         }
 
@@ -62,7 +62,10 @@ export async function getProjects(locale: string): Promise<Project[]> {
             liveUrl: item.live_url,
         }))
     } catch (error) {
-        console.error('Error fetching projects from API, falling back to static content:', error)
-        return staticProjects
+        console.error('Error fetching projects from API:', error)
+        console.log('Static Projects Type:', typeof staticProjects)
+        console.log('Static Projects IsArray:', Array.isArray(staticProjects))
+        console.log('Static Projects Length:', staticProjects?.length)
+        return Array.isArray(staticProjects) ? staticProjects : []
     }
 }

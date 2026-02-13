@@ -15,7 +15,19 @@ import { getLocale } from "next-intl/server"
 export async function ProjectsSection() {
     const t = useTranslations('Sections.Projects')
     const locale = await getLocale()
-    const projects = await getProjects(locale)
+
+
+    const projects = await getProjects(locale) || []
+
+    if (!projects || projects.length === 0) {
+        return (
+            <Section id="projects" title={t('title')} subtitle={t('subtitle')}>
+                <div className="text-center py-12 text-muted-foreground">
+                    <p>No projects available at the moment.</p>
+                </div>
+            </Section>
+        )
+    }
 
     return (
         <Section
