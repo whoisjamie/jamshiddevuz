@@ -30,13 +30,19 @@ export async function getProjects(locale: string): Promise<Project[]> {
         })
 
         if (!res.ok) {
-            throw new Error(`Failed to fetch projects: ${res.status} ${res.statusText}`)
+            console.error(`API returned ${res.status}: ${res.statusText}`)
+            return staticProjects
         }
 
-        const data: ApiProject[] = await res.json()
+        const data = await res.json()
+
+        if (!Array.isArray(data)) {
+            console.error('API response is not an array:', data)
+            return staticProjects
+        }
 
         // Map API response to internal Project interface
-        return data.map((item) => ({
+        return data.map((item: ApiProject) => ({
             slug: item.slug,
             title: item.title,
             description: item.description,

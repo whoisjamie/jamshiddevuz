@@ -1,26 +1,30 @@
-"use client"
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
+import "@/app/globals.css"
+import { cn } from "@/lib/utils"
+// import { AdminSidebar } from "@/components/admin/AdminSidebar" // We'll use a client wrapper for logic
 
-import { usePathname } from "next/navigation"
-import { AdminSidebar } from "@/components/admin/AdminSidebar"
+const inter = Inter({ subsets: ["latin"] })
 
-export default function AdminLayout({
+export const metadata: Metadata = {
+    title: "Admin Dashboard | Jamshidbek",
+    description: "Admin panel for portfolio management",
+}
+
+import AdminLayoutClient from "./layout-client"
+
+export default function AdminRootLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
-    const pathname = usePathname()
-    const isLoginPage = pathname === "/admin/login"
-
-    if (isLoginPage) {
-        return <div className="min-h-screen bg-background">{children}</div>
-    }
-
     return (
-        <div className="flex min-h-screen bg-background">
-            <AdminSidebar />
-            <main className="flex-1 overflow-y-auto bg-muted/20 p-8">
-                {children}
-            </main>
-        </div>
+        <html lang="en" className="dark" suppressHydrationWarning>
+            <body className={cn(inter.className, "min-h-screen bg-background font-sans antialiased")}>
+                <AdminLayoutClient>
+                    {children}
+                </AdminLayoutClient>
+            </body>
+        </html>
     )
 }
