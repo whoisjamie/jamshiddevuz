@@ -43,8 +43,9 @@ export async function getProjects(locale: string): Promise<Project[]> {
 
         if (data.length === 0) {
             console.warn('API returned empty list. Using static content as fallback.')
-            console.log('Static Projects available:', staticProjects?.length)
-            return staticProjects
+            const fallback = Array.isArray(staticProjects) ? staticProjects : []
+            console.log('Using Fallback Projects:', fallback.length)
+            return fallback
         }
 
         // Map API response to internal Project interface
