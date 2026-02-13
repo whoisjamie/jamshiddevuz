@@ -5,13 +5,18 @@ import { Section } from "@/components/common/Section"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { projects } from "@/content/projects"
 import { cn } from "@/lib/utils"
+// import { projects } from "@/content/projects" // Removed static import
+import { getProjects } from "@/lib/services/api-service" // Added service import
 
 import { useTranslations } from "next-intl"
+import { getLocale } from "next-intl/server"
 
-export function ProjectsSection() {
+export async function ProjectsSection() {
     const t = useTranslations('Sections.Projects')
+    const locale = await getLocale()
+    const projects = await getProjects(locale)
+
     return (
         <Section
             id="projects"
@@ -38,9 +43,9 @@ export function ProjectsSection() {
                         </div>
 
                         <CardHeader>
-                            <CardTitle className="text-xl">{t(`items.${project.slug}.title`)}</CardTitle>
+                            <CardTitle className="text-xl">{project.title}</CardTitle>
                             <CardDescription className="line-clamp-2 text-base">
-                                {t(`items.${project.slug}.description`)}
+                                {project.description}
                             </CardDescription>
                         </CardHeader>
 
@@ -51,7 +56,7 @@ export function ProjectsSection() {
                                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                     <div>
                                         <span className="font-semibold text-foreground">Problem</span>
-                                        <p className="mt-1 text-muted-foreground leading-relaxed">{t(`items.${project.slug}.details.problem`)}</p>
+                                        <p className="mt-1 text-muted-foreground leading-relaxed">{project.details.problem}</p>
                                     </div>
                                 </div>
 
@@ -59,7 +64,7 @@ export function ProjectsSection() {
                                     <Zap className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                     <div>
                                         <span className="font-semibold text-foreground">Built With</span>
-                                        <p className="mt-1 text-muted-foreground leading-relaxed">{t(`items.${project.slug}.details.solution`)}</p>
+                                        <p className="mt-1 text-muted-foreground leading-relaxed">{project.details.solution}</p>
                                     </div>
                                 </div>
 
@@ -67,7 +72,7 @@ export function ProjectsSection() {
                                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                     <div>
                                         <span className="font-semibold text-foreground">Outcome</span>
-                                        <p className="mt-1 text-muted-foreground leading-relaxed">{t(`items.${project.slug}.details.outcome`)}</p>
+                                        <p className="mt-1 text-muted-foreground leading-relaxed">{project.details.outcome}</p>
                                     </div>
                                 </div>
                             </div>
