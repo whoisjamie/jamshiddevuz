@@ -35,11 +35,14 @@ export function ContactSection() {
             website: formData.get("website"), // Honeypot
         }
 
+        const controller = new AbortController()
+        const timeout = window.setTimeout(() => controller.abort(), 5000)
         try {
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data),
+                signal: controller.signal,
             })
 
             const result = await res.json()
@@ -51,9 +54,10 @@ export function ContactSection() {
             setSuccess(true)
             // Reset form (optional, or keep it filled)
             form.reset()
-        } catch (err: any) {
-            setError(err.message || t('formError'))
+        } catch (err) {
+            setError(err instanceof DOMException && err.name === "AbortError" ? t('formError') : err instanceof Error ? err.message : t('formError'))
         } finally {
+            window.clearTimeout(timeout)
             setLoading(false)
         }
     }

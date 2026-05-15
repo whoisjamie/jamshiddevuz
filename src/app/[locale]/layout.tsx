@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { SiteHeader } from '@/components/common/SiteHeader'
 import { SiteFooter } from '@/components/common/SiteFooter'
 import { PageNavigator } from '@/components/common/PageNavigator'
+import { StructuredData } from '@/components/common/StructuredData'
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/navigation';
@@ -34,7 +35,7 @@ export default async function RootLayout({
 }>) {
   const { locale } = await params;
 
-  if (!routing.locales.includes(locale as any)) {
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
 
@@ -45,6 +46,7 @@ export default async function RootLayout({
       <body className={cn(inter.className, 'min-h-screen bg-background font-sans antialiased')}>
         <NextIntlClientProvider messages={messages}>
           <div className="flex min-h-screen flex-col">
+            <StructuredData />
             <SiteHeader />
             <main className="flex-1">
               {children}

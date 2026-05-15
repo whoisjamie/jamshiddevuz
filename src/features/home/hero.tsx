@@ -2,7 +2,6 @@ import { Link } from "@/navigation"
 import { MapPin, Download, ArrowRight, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MorphingCard } from "./MorphingCard"
-import { Card } from "@/components/ui/card"
 import { SITE_CONFIG } from "@/lib/constants"
 import { useTranslations } from "next-intl"
 

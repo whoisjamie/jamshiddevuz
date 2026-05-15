@@ -1,8 +1,7 @@
 import { Project } from '@/types/project'
 
-
 interface ApiProject {
-    id: number
+    id: string
     slug: string
     title: string
     description: string
@@ -12,107 +11,161 @@ interface ApiProject {
     technologies: string[]
     github_url?: string
     live_url?: string
-    created_at: string
-    updated_at: string
+    image_url?: string
+    image_webp_url?: string
+    image_avif_url?: string
+    thumbnail_url?: string
+    status?: 'draft' | 'published' | 'archived'
+}
+
+export interface Award {
+    id: string
+    year: string
+    organization: string
+    iconName: string
+    title: string
+    description: string
+}
+
+interface ApiAward {
+    id: string
+    year: string
+    organization: string
+    icon_name: string
+    title: string
+    description: string
 }
 
 const fallbackProjects: Project[] = [
     {
-        slug: 'job-matching-platform',
-        title: 'Job Matching Platform',
-        description: 'High-concurrency hiring system matching 10k+ candidates efficiently.',
+        slug: 'android-clean-architecture-starter',
+        title: 'Android Clean Architecture Starter',
+        description: 'A production-ready Android starter focused on maintainable feature modules.',
         details: {
-            problem: 'Legacy system crashed under 500 concurrent requests during hiring fairs.',
-            solution: 'Re-engineered microservices with Go, gRPC, and optimized Postgres queries.',
-            outcome: 'Reduced latency by 40% and achieved 99.99% uptime during peak load.'
+            problem: 'Small teams often outgrow single-module Android apps and struggle to keep features isolated.',
+            solution: 'Built a Kotlin starter with MVVM, repository boundaries, dependency injection, and clear module ownership.',
+            outcome: 'Reduced project setup time and gave teams a stable base for shipping Android features faster.',
         },
-        technologies: ['Go', 'gRPC', 'PostgreSQL', 'Docker', 'Redis'],
-        githubUrl: 'https://github.com/jamshiddevuz/job-match',
-        liveUrl: 'https://demo-job-match.com'
+        technologies: ['Kotlin', 'Android', 'Jetpack Compose', 'Hilt', 'Room'],
+        githubUrl: 'https://github.com/jamie10x',
     },
     {
-        slug: 'event-management-engine',
-        title: 'Event Management Engine',
-        description: 'Real-time ticketing engine handling massive traffic spikes.',
+        slug: 'event-reservation-platform',
+        title: 'Event Reservation Platform',
+        description: 'Reservation and management tools for wedding and event operations.',
         details: {
-            problem: 'Ticket overselling and database locks during high-demand artist releases.',
-            solution: 'Implemented Node.js event loops, Redis queues for buffering, and AWS Lambda.',
-            outcome: 'Zero downtime and 100% accurate ticket allocation for 50k+ concurrent users.'
+            problem: 'Venue teams needed a reliable way to coordinate bookings, customer details, and internal workflows.',
+            solution: 'Built Telegram bots, web interfaces, and backend services for reservation management.',
+            outcome: 'Improved booking visibility and reduced manual coordination for event operations.',
         },
-        technologies: ['Node.js', 'AWS Lambda', 'Redis', 'Terraform'],
-        githubUrl: 'https://github.com/jamshiddevuz/event-engine',
-        liveUrl: 'https://demo-events.com'
+        technologies: ['Go', 'Telegram Bot API', 'PostgreSQL', 'Docker'],
     },
-    {
-        slug: 'telegram-crypto-wallet',
-        title: 'Telegram Crypto Wallet',
-        description: 'Seamless crypto wallet integration directly within Telegram UI.',
-        details: {
-            problem: 'Users finding external wallet apps too complex and disconnected from chats.',
-            solution: 'Built TWA (Telegram Web App) with React and Python backend interacting with TON SDK.',
-            outcome: 'Reached 5k Daily Active Users in the first month with 4.8/5 user rating.'
-        },
-        technologies: ['React', 'Python', 'TON SDK', 'FastAPI'],
-        githubUrl: 'https://github.com/jamshiddevuz/twa-wallet',
-        liveUrl: 'https://t.me/demo_wallet_bot'
-    },
-    {
-        slug: 'distributed-caching-layer',
-        title: 'Distributed Caching Layer',
-        description: 'Custom in-memory key-value store optimized for read-heavy workloads.',
-        details: {
-            problem: 'Off-the-shelf solutions had too much overhead for specific micro-services.',
-            solution: 'Designed a custom sharding algorithm using Rust and Tokio for async I/O.',
-            outcome: 'Achieved sub-millisecond response times for 95th percentile of requests.'
-        },
-        technologies: ['Rust', 'Tokio', 'Networking', 'Algorithms'],
-        githubUrl: 'https://github.com/jamshiddevuz/cache-layer'
-    }
 ]
+
+const fallbackAwards: Award[] = [
+    {
+        id: 'dongseo-software-engineering',
+        title: 'Software Engineering Graduate',
+        organization: 'Dongseo University',
+        year: '2025',
+        description: 'Completed a Bachelor of Science in Software Engineering in Busan, South Korea.',
+        iconName: 'graduation',
+    },
+    {
+        id: 'tashkent-dev-community',
+        title: 'Community Contributor',
+        organization: 'Tashkent Dev Community',
+        year: '2024',
+        description: 'Supported local developers through mentoring, technical discussions, and practical project guidance.',
+        iconName: 'users',
+    },
+]
+
+const API_TIMEOUT_MS = 2500
+
+function timeoutSignal() {
+    return AbortSignal.timeout(API_TIMEOUT_MS)
+}
 
 export async function getProjects(locale: string): Promise<Project[]> {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL
 
     if (!apiUrl) {
-        console.warn('NEXT_PUBLIC_API_URL is not set. Using static content.')
         return fallbackProjects
     }
 
     try {
         const res = await fetch(`${apiUrl}/api/v1/projects?lang=${locale}`, {
-            next: { revalidate: 3600 }, // Cache for 1 hour
+            next: { revalidate: 3600 },
+            signal: timeoutSignal(),
         })
 
-        if (!res.ok) {
-            console.error(`API returned ${res.status}: ${res.statusText}`)
-            return fallbackProjects
-        }
+        if (!res.ok) return fallbackProjects
 
-        const data = await res.json()
+        const data: unknown = await res.json()
+        if (!Array.isArray(data)) return fallbackProjects
 
-        if (!Array.isArray(data)) {
-            console.error('API response is not an array:', data)
-            return fallbackProjects
-        }
-
-
-
-        // Map API response to internal Project interface
-        return data.map((item: ApiProject) => ({
-            slug: item.slug,
-            title: item.title,
-            description: item.description,
-            details: {
-                problem: item.problem,
-                solution: item.solution,
-                outcome: item.outcome,
-            },
-            technologies: item.technologies || [],
-            githubUrl: item.github_url,
-            liveUrl: item.live_url,
-        }))
+        return data.map((item) => {
+            const project = item as ApiProject
+            return {
+                id: project.id,
+                slug: project.slug,
+                title: project.title,
+                description: project.description,
+                details: {
+                    problem: project.problem,
+                    solution: project.solution,
+                    outcome: project.outcome,
+                },
+                technologies: project.technologies || [],
+                githubUrl: project.github_url,
+                liveUrl: project.live_url,
+                imageUrl: project.image_webp_url
+                    ? `${apiUrl}${project.image_webp_url}`
+                    : project.image_url ? `${apiUrl}${project.image_url}` : undefined,
+                imageWebPUrl: project.image_webp_url ? `${apiUrl}${project.image_webp_url}` : undefined,
+                imageAVIFUrl: project.image_avif_url ? `${apiUrl}${project.image_avif_url}` : undefined,
+                thumbnailUrl: project.thumbnail_url ? `${apiUrl}${project.thumbnail_url}` : undefined,
+                status: project.status,
+            }
+        })
     } catch (error) {
         console.error('Error fetching projects from API:', error)
         return fallbackProjects
+    }
+}
+
+export async function getAwards(locale: string): Promise<Award[]> {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL
+
+    if (!apiUrl) {
+        return fallbackAwards
+    }
+
+    try {
+        const res = await fetch(`${apiUrl}/api/v1/awards?lang=${locale}`, {
+            next: { revalidate: 3600 },
+            signal: timeoutSignal(),
+        })
+
+        if (!res.ok) return fallbackAwards
+
+        const data: unknown = await res.json()
+        if (!Array.isArray(data)) return fallbackAwards
+
+        return data.map((item) => {
+            const award = item as ApiAward
+            return {
+                id: award.id,
+                title: award.title,
+                organization: award.organization,
+                year: award.year,
+                description: award.description,
+                iconName: award.icon_name,
+            }
+        })
+    } catch (error) {
+        console.error('Error fetching awards from API:', error)
+        return fallbackAwards
     }
 }

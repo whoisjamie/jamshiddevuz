@@ -1,50 +1,29 @@
-import { Trophy, Star, Megaphone, GitPullRequest, Users, Lightbulb } from "lucide-react"
+import { Award, getAwards } from "@/lib/services/api-service"
 import { Section } from "@/components/common/Section"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { getLocale, getTranslations } from "next-intl/server"
+import { GitPullRequest, GraduationCap, Lightbulb, Megaphone, Trophy, Users } from "lucide-react"
 
-const awards = [
-    {
-        title: "Hackathon Winner",
-        organization: "Fintech Innovation 2024",
-        year: "2024",
-        description: "First place for building a real-time fraud detection engine using AI.",
-        icon: Trophy,
-    },
-    {
-        title: "Startup Grant Recipient",
-        organization: "Uzbekistan Innovation Fund",
-        year: "2023",
-        description: "Awarded seed funding to develop a scalable education platform.",
-        icon: Lightbulb,
-    },
-    {
-        title: "Guest Speaker",
-        organization: "Backend Architecture Meetup",
-        year: "2023",
-        description: "Presented on 'Scaling High-Throughput Systems with Go'.",
-        icon: Megaphone,
-    },
-    {
-        title: "Top Contributor",
-        organization: "Open Source Initiative",
-        year: "2022",
-        description: "Recognized for significant contributions to core infrastructure tools.",
-        icon: GitPullRequest,
-    },
-    {
-        title: "Community Lead",
-        organization: "Tashkent Dev Community",
-        year: "2021-Present",
-        description: "Organizing monthly workshops and mentoring junior developers.",
-        icon: Users,
-    },
-]
+const iconMap = {
+    trophy: Trophy,
+    graduation: GraduationCap,
+    lightbulb: Lightbulb,
+    megaphone: Megaphone,
+    git: GitPullRequest,
+    users: Users,
+}
 
-import { useTranslations } from "next-intl"
+function AwardIcon({ award }: { award: Award }) {
+    const Icon = iconMap[award.iconName as keyof typeof iconMap] ?? Trophy
+    return <Icon className="h-5 w-5 text-accent" />
+}
 
-export function AwardsSection() {
-    const t = useTranslations('Sections.Awards')
+export async function AwardsSection() {
+    const t = await getTranslations('Sections.Awards')
+    const locale = await getLocale()
+    const awards = await getAwards(locale)
+
     return (
         <Section
             id="awards"
@@ -52,12 +31,12 @@ export function AwardsSection() {
             subtitle={t('subtitle')}
         >
             <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {awards.map((award, index) => (
-                    <Card key={index} className="flex flex-col border-border/40 bg-card/60 backdrop-blur-sm transition-all hover:border-accent/30">
+                {awards.map((award) => (
+                    <Card key={award.id} className="flex flex-col border-border/40 bg-card/60 backdrop-blur-sm transition-all hover:border-accent/30">
                         <CardHeader className="pb-3">
                             <div className="mb-3 flex items-start justify-between">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
-                                    <award.icon className="h-5 w-5 text-accent" />
+                                    <AwardIcon award={award} />
                                 </div>
                                 <Badge variant="secondary" className="font-normal text-muted-foreground">
                                     {award.year}

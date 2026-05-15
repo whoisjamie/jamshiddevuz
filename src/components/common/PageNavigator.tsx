@@ -4,7 +4,6 @@ import * as React from "react"
 import { usePathname, useRouter } from "@/navigation"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 const PAGES = [
     { path: "/", label: "Home" },

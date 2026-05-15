@@ -8,11 +8,13 @@ export interface MediumPost {
 }
 
 const MEDIUM_RSS_URL = 'https://medium.com/feed/@jamshidbekboynazarov';
+const MEDIUM_TIMEOUT_MS = 2500;
 
 export async function getMediumPosts(): Promise<MediumPost[]> {
     try {
         const response = await fetch(MEDIUM_RSS_URL, {
-            next: { revalidate: 3600 }, // Cache for 1 hour
+            next: { revalidate: 21600 },
+            signal: AbortSignal.timeout(MEDIUM_TIMEOUT_MS),
         });
 
         if (!response.ok) {

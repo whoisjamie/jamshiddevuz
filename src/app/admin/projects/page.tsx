@@ -2,32 +2,49 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { getAllProjects, deleteProject } from "@/lib/services/admin-service"
+import { AdminProject, getAllProjects, deleteProject } from "@/lib/services/admin-service"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Input } from "@/components/ui/input"
 import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 
 export default function AdminProjectsPage() {
-    const [projects, setProjects] = useState<any[]>([])
+    const [projects, setProjects] = useState<AdminProject[]>([])
     const [loading, setLoading] = useState(true)
+    const [query, setQuery] = useState("")
 
     const fetchProjects = async () => {
-        setLoading(true)
         const data = await getAllProjects()
         setProjects(data)
         setLoading(false)
     }
 
+    const visibleProjects = projects.filter(project => {
+        const value = `${project.content.en.title} ${project.slug} ${project.technologies.join(" ")}`.toLowerCase()
+        return value.includes(query.toLowerCase())
+    })
+
     useEffect(() => {
-        fetchProjects()
+        let active = true
+        getAllProjects().then(data => {
+            if (!active) return
+            setProjects(data)
+            setLoading(false)
+        })
+        return () => {
+            active = false
+        }
     }, [])
 
     const handleDelete = async (id: string) => {
         if (confirm("Are you sure you want to delete this project?")) {
+            setLoading(true)
             const success = await deleteProject(id)
             if (success) {
-                fetchProjects()
+                await fetchProjects()
             } else {
+                setLoading(false)
                 alert("Failed to delete project")
             }
         }
@@ -35,8 +52,11 @@ export default function AdminProjectsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Projects</h1>
+                    <p className="text-sm text-muted-foreground">Create, localize, and publish portfolio project entries.</p>
+                </div>
                 <Button asChild>
                     <Link href="/admin/projects/new">
                         <Plus className="mr-2 h-4 w-4" /> Add Project
@@ -44,12 +64,20 @@ export default function AdminProjectsPage() {
                 </Button>
             </div>
 
+            <Input
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="Search by title, slug, or technology"
+                className="max-w-md"
+            />
+
             <div className="rounded-md border bg-card">
-                <Table>
+                <Table className="min-w-[720px]">
                     <TableHeader>
                         <TableRow>
                             <TableHead>Title</TableHead>
                             <TableHead>Slug</TableHead>
+                            <TableHead>Status</TableHead>
                             <TableHead className="hidden md:table-cell">Technologies</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
@@ -57,21 +85,22 @@ export default function AdminProjectsPage() {
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={4} className="h-24 text-center">
+                                <TableCell colSpan={5} className="h-24 text-center">
                                     Loading projects...
                                 </TableCell>
                             </TableRow>
-                        ) : projects.length === 0 ? (
+                        ) : visibleProjects.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={4} className="h-24 text-center">
+                                <TableCell colSpan={5} className="h-24 text-center">
                                     No projects found.
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            projects.map((project) => (
+                            visibleProjects.map((project) => (
                                 <TableRow key={project.id}>
-                                    <TableCell className="font-medium">{project.title}</TableCell>
+                                    <TableCell className="font-medium">{project.content.en.title}</TableCell>
                                     <TableCell>{project.slug}</TableCell>
+                                    <TableCell><Badge variant="secondary" className="capitalize">{project.status}</Badge></TableCell>
                                     <TableCell className="hidden md:table-cell">
                                         <div className="flex gap-1 flex-wrap">
                                             {project.technologies?.slice(0, 3).map((tech: string) => (

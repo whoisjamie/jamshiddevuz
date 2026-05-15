@@ -4,10 +4,6 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const CONTACT_FROM_EMAIL = process.env.CONTACT_FROM_EMAIL;
 const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL;
 
-if (!RESEND_API_KEY && process.env.NODE_ENV === 'production') {
-    console.warn("RESEND_API_KEY is missing");
-}
-
 const resend = new Resend(RESEND_API_KEY || 're_123'); // Fallback for build time if needed
 
 interface SendContactEmailParams {
@@ -60,23 +56,27 @@ export async function sendContactEmails({ name, email, message, locale = 'en' }:
     if (!CONTACT_TO_EMAIL) throw new Error("Missing CONTACT_TO_EMAIL");
 
     const timestamp = new Date().toLocaleString();
-    const template = TEMPLATES[locale] ? TEMPLATES[locale](name) : TEMPLATES['en'](name);
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message);
+    const safeLocale = escapeHtml(locale);
+    const template = TEMPLATES[locale] ? TEMPLATES[locale](safeName) : TEMPLATES['en'](safeName);
 
     try {
         // 1. Send Notification to Owner
         await resend.emails.send({
             from: `Jamshidbek Portfolio <${CONTACT_FROM_EMAIL}>`,
             to: CONTACT_TO_EMAIL,
-            subject: `New message from jamshiddev.uz (${locale.toUpperCase()})`,
+            subject: `New message from jamshiddev.uz (${safeLocale.toUpperCase()})`,
             html: `
         <h2>New Contact Form Submission</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Language:</strong> ${locale.toUpperCase()}</p>
+        <p><strong>Name:</strong> ${safeName}</p>
+        <p><strong>Email:</strong> ${safeEmail}</p>
+        <p><strong>Language:</strong> ${safeLocale.toUpperCase()}</p>
         <p><strong>Time:</strong> ${timestamp}</p>
         <hr />
         <p><strong>Message:</strong></p>
-        <p style="white-space: pre-wrap;">${message}</p>
+        <p style="white-space: pre-wrap;">${safeMessage}</p>
       `,
         });
 
@@ -93,4 +93,13 @@ export async function sendContactEmails({ name, email, message, locale = 'en' }:
         console.error("Resend Error:", error);
         throw new Error("Failed to send emails");
     }
+}
+
+function escapeHtml(value: string) {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }

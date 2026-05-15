@@ -28,7 +28,9 @@ function isRateLimited(ip: string): boolean {
 export async function POST(req: NextRequest) {
     try {
         // 1. Rate Limit
-        const ip = req.headers.get('x-forwarded-for') || 'unknown-ip';
+        const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+            || req.headers.get('x-real-ip')
+            || 'unknown-ip';
         if (isRateLimited(ip)) {
             return NextResponse.json<ContactResponse>(
                 { ok: false, error: 'Too many requests. Please try again later.' },
@@ -58,7 +60,7 @@ export async function POST(req: NextRequest) {
         }
 
         // 4. Send Emails via Service
-        await sendContactEmails({ name, email, message, locale: locale || 'en' });
+        await sendContactEmails({ name, email, message, locale: normalizeLocale(locale) });
 
         return NextResponse.json<ContactResponse>({ ok: true });
 
@@ -69,4 +71,8 @@ export async function POST(req: NextRequest) {
             { status: 500 }
         );
     }
+}
+
+function normalizeLocale(locale: ContactRequest['locale']) {
+    return locale === 'uz' || locale === 'ru' || locale === 'en' ? locale : 'en';
 }

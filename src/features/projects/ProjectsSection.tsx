@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowUpRight, Github, Code2, AlertCircle, CheckCircle2, Zap } from "lucide-react"
+import Image from "next/image"
 
 import { Section } from "@/components/common/Section"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
@@ -9,11 +10,10 @@ import { cn } from "@/lib/utils"
 // import { projects } from "@/content/projects" // Removed static import
 import { getProjects } from "@/lib/services/api-service" // Added service import
 
-import { useTranslations } from "next-intl"
-import { getLocale } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 
 export async function ProjectsSection() {
-    const t = useTranslations('Sections.Projects')
+    const t = await getTranslations('Sections.Projects')
     const locale = await getLocale()
 
 
@@ -41,18 +41,28 @@ export async function ProjectsSection() {
                         key={project.slug}
                         className="flex flex-col overflow-hidden border-border/40 bg-card/60 transition-all hover:border-accent/50 hover:shadow-md"
                     >
-                        {/* 1) Placeholder Image Area */}
-                        <div className="relative h-48 w-full overflow-hidden bg-muted/50 p-6">
-                            {/* Abstract decorative pattern since we don't have real images yet */}
-                            <div className={cn(
-                                "absolute inset-0 bg-gradient-to-br opacity-10",
-                                index % 2 === 0 ? "from-accent to-background" : "from-primary to-background"
-                            )} />
+                            <div className="relative h-48 w-full overflow-hidden bg-muted/50 p-6">
+                                {project.imageUrl ? (
+                                    <Image
+                                        src={project.imageUrl}
+                                        alt={project.title}
+                                        fill
+                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        className="object-cover"
+                                    />
+                                ) : (
+                                    <>
+                                        <div className={cn(
+                                            "absolute inset-0 bg-gradient-to-br opacity-10",
+                                            index % 2 === 0 ? "from-accent to-background" : "from-primary to-background"
+                                        )} />
 
-                            <div className="flex h-full w-full items-center justify-center rounded-md border border-border/50 bg-background/50 backdrop-blur-sm">
-                                <Code2 className="h-12 w-12 text-muted-foreground/40" />
-                            </div>
-                        </div>
+                                        <div className="flex h-full w-full items-center justify-center rounded-md border border-border/50 bg-background/50 backdrop-blur-sm">
+                                            <Code2 className="h-12 w-12 text-muted-foreground/40" />
+                                        </div>
+                                    </>
+                                )}
+	                        </div>
 
                         <CardHeader>
                             <CardTitle className="text-xl">{project.title}</CardTitle>

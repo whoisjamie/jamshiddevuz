@@ -32,7 +32,7 @@ export function MorphingCard() {
             let currentIndex = 0
             const typeInterval = setInterval(() => {
                 if (currentIndex < longBio.length) {
-                    setDisplayedText((prev) => longBio.slice(0, currentIndex + 1))
+                    setDisplayedText(longBio.slice(0, currentIndex + 1))
                     currentIndex++
                 } else {
                     setIsTyping(false)

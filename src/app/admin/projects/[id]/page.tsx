@@ -1,120 +1,116 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { use, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { getProject, createProject, updateProject } from "@/lib/services/admin-service"
+import Image from "next/image"
+import Link from "next/link"
+import { ArrowLeft, Save } from "lucide-react"
+
+import { ContentStatus, getProject, createProject, updateProject } from "@/lib/services/admin-service"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
-import { ArrowLeft, Save, Upload } from "lucide-react"
-import { use } from "react"
-import Link from "next/link"
+import { LocalizedContent, emptyLocalizedContent } from "@/types/project"
 
 const LANGUAGES = [
     { code: 'en', label: 'English' },
     { code: 'uz', label: 'Uzbek' },
-    { code: 'ru', label: 'Russian' }
-]
+    { code: 'ru', label: 'Russian' },
+] as const
+
+type LanguageCode = (typeof LANGUAGES)[number]['code']
 
 export default function ProjectFormPage({ params }: { params: Promise<{ id: string }> }) {
     const router = useRouter()
-
-    // Unwrap params using React.use() as per Next.js 15
     const { id } = use(params)
     const isNew = id === 'new'
 
     const [loading, setLoading] = useState(false)
     const [fetching, setFetching] = useState(!isNew)
-    const [activeLang, setActiveLang] = useState('en')
-
-    // Form State
+    const [activeLang, setActiveLang] = useState<LanguageCode>('en')
     const [slug, setSlug] = useState("")
     const [technologies, setTechnologies] = useState("")
     const [githubUrl, setGithubUrl] = useState("")
     const [liveUrl, setLiveUrl] = useState("")
+    const [isFeatured, setIsFeatured] = useState(false)
+    const [status, setStatus] = useState<ContentStatus>("draft")
     const [imageFile, setImageFile] = useState<File | null>(null)
-
-    // Localized Content State
-    const [content, setContent] = useState<Record<string, { title: string, description: string, problem: string, solution: string, outcome: string }>>({
-        en: { title: "", description: "", problem: "", solution: "", outcome: "" },
-        uz: { title: "", description: "", problem: "", solution: "", outcome: "" },
-        ru: { title: "", description: "", problem: "", solution: "", outcome: "" }
-    })
+    const [currentImageUrl, setCurrentImageUrl] = useState("")
+    const [content, setContent] = useState<LocalizedContent>(() => emptyLocalizedContent())
+    const [dirty, setDirty] = useState(false)
+    const [error, setError] = useState("")
+    const [previewImage, setPreviewImage] = useState("")
 
     useEffect(() => {
-        if (!isNew) {
-            const fetchProject = async () => {
-                try {
-                    const project = await getProject(id)
-                    if (project) {
-                        setSlug(project.slug)
-                        setTechnologies(project.technologies?.join(", ") || "")
-                        setGithubUrl(project.githubUrl || "")
-                        setLiveUrl(project.liveUrl || "")
+        if (isNew) {
+            return
+        }
 
-                        // Populate localized content if available
-                        // Assuming API returns localized fields in a structured way or we map them manually
-                        // For MVP, we might need adjustments if the API doesn't return all languages at once.
-                        // Ideally, the GET /admin/projects/:id endpoint returns full object with all translations.
-                        // Since I don't see the full API response structure for multi-lang in the prompt, 
-                        // I'll assume the API returns `title_en`, `title_uz`, etc. or a nested structure.
-                        // Based on the prompt "title_{lang}" for multipart form, likely flat keys.
+        let active = true
+        const fetchProject = async () => {
+            const project = await getProject(id)
+            if (!active) return
 
-                        // Mapping back from flat keys or structured object would be needed here.
-                        // I'll use a placeholder logic assuming generic mapping for now.
-                        // In a real app, I'd check the exact API response shape.
-
-                        // Mock mapping for now:
-                        const newContent = { ...content }
-                        // Populate EN from the main fields if that's how it's returned
-                        newContent.en.title = project.title
-                        newContent.en.description = project.description
-                        newContent.en.problem = project.details?.problem || ""
-                        newContent.en.solution = project.details?.solution || ""
-                        newContent.en.outcome = project.details?.outcome || ""
-
-                        // We would need the other languages too. 
-                        // If GET /projects/:id only returns the requested locale (default 'en'), 
-                        // then editing might be tricky without a specific admin endpoint that returns ALL.
-                        // PROMPT SAYS: "GET /api/admin/projects/:id - Response: Single Project object."
-                        // It doesn't explicitly say it returns all languages. 
-                        // I will assume for now it returns just the default or we need to fetch multiple times?
-                        // "POST ... fields: title_{lang} ..." implies we send them.
-                        // Let's assume the admin GET endpoint returns extra fields like title_uz, etc.
-
-                        // I will add safe optional chaining in case they are missing
-                        if ((project as any).title_uz) newContent.uz.title = (project as any).title_uz
-                        if ((project as any).description_uz) newContent.uz.description = (project as any).description_uz
-                        // ... and so on.
-
-                        setContent(newContent)
-                    }
-                } catch (error) {
-                    console.error("Failed to fetch project", error)
-                } finally {
-                    setFetching(false)
-                }
+            if (project) {
+                setSlug(project.slug)
+                setTechnologies(project.technologies.join(", "))
+                setGithubUrl(project.github_url || "")
+                setLiveUrl(project.live_url || "")
+                setIsFeatured(project.is_featured)
+                setStatus(project.status)
+                setCurrentImageUrl(project.image_url || "")
+                setPreviewImage(project.image_url || "")
+                setContent(project.content)
             }
-            fetchProject()
-        } else {
             setFetching(false)
+        }
+
+        void fetchProject()
+        return () => {
+            active = false
         }
     }, [id, isNew])
 
-    const handleContentChange = (field: string, value: string) => {
+    useEffect(() => {
+        if (!dirty) return
+        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+            event.preventDefault()
+        }
+        window.addEventListener("beforeunload", handleBeforeUnload)
+        return () => window.removeEventListener("beforeunload", handleBeforeUnload)
+    }, [dirty])
+
+    useEffect(() => {
+        return () => {
+            if (previewImage.startsWith("blob:")) {
+                URL.revokeObjectURL(previewImage)
+            }
+        }
+    }, [previewImage])
+
+    const handleContentChange = (field: keyof LocalizedContent[LanguageCode], value: string) => {
+        setDirty(true)
+        if (isNew && activeLang === "en" && field === "title" && !slug) {
+            setSlug(slugify(value))
+        }
         setContent(prev => ({
             ...prev,
             [activeLang]: {
                 ...prev[activeLang],
-                [field]: value
-            }
+                [field]: value,
+            },
         }))
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        setError("")
+        if (!slug || !content.en.title || !content.en.description) {
+            setError("Slug, English title, and English description are required.")
+            return
+        }
         setLoading(true)
 
         const formData = new FormData()
@@ -122,29 +118,27 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         formData.append("technologies", technologies)
         formData.append("github_url", githubUrl)
         formData.append("live_url", liveUrl)
+        formData.append("is_featured", String(isFeatured))
+        formData.append("status", status)
         if (imageFile) {
             formData.append("image_file", imageFile)
         }
 
-        // Append localized fields
         LANGUAGES.forEach(lang => {
-            const code = lang.code
-            const data = content[code]
-            formData.append(`title_${code}`, data.title)
-            formData.append(`description_${code}`, data.description)
-            formData.append(`problem_${code}`, data.problem)
-            formData.append(`solution_${code}`, data.solution)
-            formData.append(`outcome_${code}`, data.outcome)
+            const data = content[lang.code]
+            formData.append(`title_${lang.code}`, data.title)
+            formData.append(`description_${lang.code}`, data.description)
+            formData.append(`problem_${lang.code}`, data.problem)
+            formData.append(`solution_${lang.code}`, data.solution)
+            formData.append(`outcome_${lang.code}`, data.outcome)
         })
 
-        let success = false
-        if (isNew) {
-            success = await createProject(formData)
-        } else {
-            success = await updateProject(id, formData)
-        }
+        const success = isNew
+            ? await createProject(formData)
+            : await updateProject(id, formData)
 
         if (success) {
+            setDirty(false)
             router.push("/admin/projects")
             router.refresh()
         } else {
@@ -157,6 +151,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         return <div>Loading...</div>
     }
 
+    const activeContent = content[activeLang]
     return (
         <div className="space-y-6 max-w-4xl mx-auto pb-10">
             <div className="flex items-center gap-4">
@@ -169,28 +164,41 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
-                {/* Core Info */}
                 <Card>
                     <CardContent className="pt-6 space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-4 sm:grid-cols-3">
                             <div className="space-y-2">
-                                <Label htmlFor="slug">Slug (URL Identifier)</Label>
+                                <Label htmlFor="slug">Slug</Label>
                                 <Input
                                     id="slug"
                                     value={slug}
-                                    onChange={e => setSlug(e.target.value)}
-                                    placeholder="my-awesome-project"
+                                    onChange={e => { setSlug(e.target.value); setDirty(true) }}
+                                    placeholder="android-clean-architecture"
+                                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
                                     required
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="technologies">Technologies (comma separated)</Label>
+                                <Label htmlFor="technologies">Technologies</Label>
                                 <Input
                                     id="technologies"
                                     value={technologies}
-                                    onChange={e => setTechnologies(e.target.value)}
-                                    placeholder="React, generic, Node.js"
+                                    onChange={e => { setTechnologies(e.target.value); setDirty(true) }}
+                                    placeholder="Kotlin, Android, PostgreSQL"
                                 />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="status">Status</Label>
+                                <select
+                                    id="status"
+                                    value={status}
+                                    onChange={e => { setStatus(e.target.value as ContentStatus); setDirty(true) }}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <option value="draft">Draft</option>
+                                    <option value="published">Published</option>
+                                    <option value="archived">Archived</option>
+                                </select>
                             </div>
                         </div>
 
@@ -200,7 +208,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 <Input
                                     id="githubUrl"
                                     value={githubUrl}
-                                    onChange={e => setGithubUrl(e.target.value)}
+                                    onChange={e => { setGithubUrl(e.target.value); setDirty(true) }}
                                     placeholder="https://github.com/..."
                                 />
                             </div>
@@ -209,27 +217,46 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 <Input
                                     id="liveUrl"
                                     value={liveUrl}
-                                    onChange={e => setLiveUrl(e.target.value)}
+                                    onChange={e => { setLiveUrl(e.target.value); setDirty(true) }}
                                     placeholder="https://..."
                                 />
                             </div>
                         </div>
 
+                        <div className="flex items-center gap-3 rounded-md border p-3">
+                            <input
+                                id="isFeatured"
+                                type="checkbox"
+                                checked={isFeatured}
+                                onChange={e => { setIsFeatured(e.target.checked); setDirty(true) }}
+                                className="h-4 w-4"
+                            />
+                            <Label htmlFor="isFeatured">Feature this project</Label>
+                        </div>
+
                         <div className="space-y-2">
                             <Label htmlFor="image">Project Image</Label>
-                            <div className="flex gap-4 items-center">
-                                <Input
-                                    id="image"
-                                    type="file"
-                                    onChange={e => setImageFile(e.target.files?.[0] || null)}
-                                    className="cursor-pointer"
-                                />
-                            </div>
+                            <Input
+                                id="image"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                onChange={e => {
+                                    const file = e.target.files?.[0] || null
+                                    setImageFile(file)
+                                    setPreviewImage(file ? URL.createObjectURL(file) : currentImageUrl)
+                                    setDirty(true)
+                                }}
+                                className="cursor-pointer"
+                            />
+                            {previewImage && (
+                                <div className="relative h-32 w-full overflow-hidden rounded-md border sm:w-64">
+                                    <Image src={previewImage} alt="" fill sizes="256px" className="object-cover" unoptimized={previewImage.startsWith("blob:")} />
+                                </div>
+                            )}
                         </div>
                     </CardContent>
                 </Card>
 
-                {/* Localized Content */}
                 <Card>
                     <div className="border-b px-6 py-2 bg-muted/30 flex gap-2 overflow-x-auto">
                         {LANGUAGES.map(lang => (
@@ -238,8 +265,8 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 type="button"
                                 onClick={() => setActiveLang(lang.code)}
                                 className={`px-4 py-2 text-sm font-medium rounded-t-md transition-colors ${activeLang === lang.code
-                                        ? "bg-background text-primary border-t border-x border-b-transparent translate-y-[1px]"
-                                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                    ? "bg-background text-primary border-t border-x border-b-transparent translate-y-[1px]"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                                     }`}
                             >
                                 {lang.label}
@@ -249,56 +276,75 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
 
                     <CardContent className="pt-6 space-y-4">
                         <div className="space-y-2">
-                            <Label>Title ({activeLang.toUpperCase()})</Label>
+                            <Label htmlFor={`title-${activeLang}`}>Title ({activeLang.toUpperCase()})</Label>
                             <Input
-                                value={content[activeLang].title}
+                                id={`title-${activeLang}`}
+                                value={activeContent.title}
                                 onChange={e => handleContentChange('title', e.target.value)}
                                 placeholder="Project Title"
-                                required={activeLang === 'en'} // Only EN required strictly
+                                required={activeLang === 'en'}
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <Label>Description ({activeLang.toUpperCase()})</Label>
+                            <Label htmlFor={`description-${activeLang}`}>Description ({activeLang.toUpperCase()})</Label>
                             <Textarea
-                                value={content[activeLang].description}
+                                id={`description-${activeLang}`}
+                                value={activeContent.description}
                                 onChange={e => handleContentChange('description', e.target.value)}
                                 placeholder="Short description..."
                                 rows={3}
+                                required={activeLang === 'en'}
                             />
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-3">
                             <div className="space-y-2">
-                                <Label>Problem ({activeLang.toUpperCase()})</Label>
+                                <Label htmlFor={`problem-${activeLang}`}>Problem ({activeLang.toUpperCase()})</Label>
                                 <Textarea
-                                    value={content[activeLang].problem}
+                                    id={`problem-${activeLang}`}
+                                    value={activeContent.problem}
                                     onChange={e => handleContentChange('problem', e.target.value)}
-                                    placeholder="What was the problem?"
                                     rows={4}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Solution ({activeLang.toUpperCase()})</Label>
+                                <Label htmlFor={`solution-${activeLang}`}>Solution ({activeLang.toUpperCase()})</Label>
                                 <Textarea
-                                    value={content[activeLang].solution}
+                                    id={`solution-${activeLang}`}
+                                    value={activeContent.solution}
                                     onChange={e => handleContentChange('solution', e.target.value)}
-                                    placeholder="How did you solve it?"
                                     rows={4}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Outcome ({activeLang.toUpperCase()})</Label>
+                                <Label htmlFor={`outcome-${activeLang}`}>Outcome ({activeLang.toUpperCase()})</Label>
                                 <Textarea
-                                    value={content[activeLang].outcome}
+                                    id={`outcome-${activeLang}`}
+                                    value={activeContent.outcome}
                                     onChange={e => handleContentChange('outcome', e.target.value)}
-                                    placeholder="What was the result?"
                                     rows={4}
                                 />
                             </div>
                         </div>
+
+                        <div className="rounded-md border bg-muted/20 p-4">
+                            <div className="mb-2 flex items-center justify-between gap-3">
+                                <p className="text-sm font-medium">Live Preview</p>
+                                <span className="rounded-full bg-secondary px-2 py-0.5 text-xs capitalize text-secondary-foreground">{status}</span>
+                            </div>
+                            <h2 className="text-lg font-semibold">{activeContent.title || "Project title"}</h2>
+                            <p className="mt-1 text-sm text-muted-foreground">{activeContent.description || "Project description preview"}</p>
+                            <div className="mt-3 grid gap-2 text-sm md:grid-cols-3">
+                                <p><strong>Problem:</strong> {activeContent.problem || "Not set"}</p>
+                                <p><strong>Solution:</strong> {activeContent.solution || "Not set"}</p>
+                                <p><strong>Outcome:</strong> {activeContent.outcome || "Not set"}</p>
+                            </div>
+                        </div>
                     </CardContent>
                 </Card>
+
+                {error && <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
 
                 <div className="flex justify-end gap-4">
                     <Button variant="outline" asChild>
@@ -315,4 +361,12 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
             </form>
         </div>
     )
+}
+
+function slugify(value: string) {
+    return value
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
 }

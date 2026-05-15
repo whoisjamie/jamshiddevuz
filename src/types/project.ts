@@ -1,4 +1,5 @@
 export interface Project {
+    id?: string
     slug: string
     title: string
     description: string
@@ -10,5 +11,29 @@ export interface Project {
     technologies: string[]
     githubUrl?: string
     liveUrl?: string
-    imageUrl?: string // Placeholder for now
+    imageUrl?: string
+    imageWebPUrl?: string
+    imageAVIFUrl?: string
+    thumbnailUrl?: string
+    status?: 'draft' | 'published' | 'archived'
 }
+
+export interface ContentDetail {
+    title: string
+    description: string
+    problem: string
+    solution: string
+    outcome: string
+}
+
+export interface LocalizedContent {
+    en: ContentDetail
+    uz: ContentDetail
+    ru: ContentDetail
+}
+
+export const emptyLocalizedContent = (): LocalizedContent => ({
+    en: { title: '', description: '', problem: '', solution: '', outcome: '' },
+    uz: { title: '', description: '', problem: '', solution: '', outcome: '' },
+    ru: { title: '', description: '', problem: '', solution: '', outcome: '' },
+})

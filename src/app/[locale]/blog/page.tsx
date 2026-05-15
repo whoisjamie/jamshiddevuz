@@ -5,26 +5,22 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowUpRight, BookOpen, AlertCircle } from "lucide-react"
 import { getTranslations } from "next-intl/server"
+import Image from "next/image"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { pageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600 // Cache for 1 hour
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: 'Navigation' })
-    return {
-        title: `${t('blog')} | Jamshidbek`,
-        description: "Latest writing on architecture, Android, and product engineering.",
-    }
+    return pageMetadata(`${t('blog')} | Jamshidbek`, "Latest writing on architecture, Android, and product engineering.", `/${locale}/blog`)
 }
 
 export default async function BlogPage() {
     const posts = await getMediumPosts()
     const t = await getTranslations('Sections.Blog')
-    const tCommon = await getTranslations('Common')
-    // Assuming Common namespace exists or creating fallback. 
-    // Actually, I'll use hardcoded for now or add to Sections.Blog
 
     return (
         <div className="pt-4">
@@ -42,11 +38,12 @@ export default async function BlogPage() {
                             >
                                 <div className="relative h-48 w-full overflow-hidden bg-muted/50">
                                     {post.thumbnail ? (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img
+                                        <Image
                                             src={post.thumbnail}
                                             alt={post.title}
-                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            fill
+                                            sizes="(min-width: 1024px) 50vw, 100vw"
+                                            className="object-cover transition-transform duration-500 group-hover:scale-105"
                                         />
                                     ) : (
                                         // Placeholder if no image

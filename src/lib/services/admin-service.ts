@@ -1,22 +1,88 @@
-import { Project } from '@/types/project'
+import { LocalizedContent } from '@/types/project'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
+const CSRF_KEY = 'admin_csrf_token'
+
+export type ContentStatus = 'draft' | 'published' | 'archived'
 
 export interface AdminStats {
     projectCount: number
     awardCount: number
 }
 
-// Authentication
+export interface AdminProject {
+    id: string
+    slug: string
+    technologies: string[]
+    github_url: string
+    live_url: string
+    image_url: string
+    image_webp_url: string
+    image_avif_url: string
+    thumbnail_url: string
+    is_featured: boolean
+    status: ContentStatus
+    content: LocalizedContent
+    created_at: number
+    updated_at: number
+}
+
+export interface AdminAward {
+    id: string
+    year: string
+    organization: string
+    icon_name: string
+    status: ContentStatus
+    content: LocalizedContent
+    created_at: number
+    updated_at: number
+}
+
+export interface AwardPayload {
+    year: string
+    organization: string
+    icon_name: string
+    status: ContentStatus
+    content: LocalizedContent
+}
+
+export interface AuditLog {
+    id: string
+    actor: string
+    action: string
+    resource_type: string
+    resource_id: string
+    ip: string
+    created_at: number
+}
+
+async function adminFetch(path: string, init: RequestInit = {}) {
+    const headers = new Headers(init.headers)
+    if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json')
+    }
+    if (init.method && init.method !== 'GET') {
+        const token = typeof window !== 'undefined' ? localStorage.getItem(CSRF_KEY) : null
+        if (token) headers.set('X-CSRF-Token', token)
+    }
+
+    return fetch(`${API_URL}${path}`, {
+        ...init,
+        credentials: 'include',
+        headers,
+    })
+}
+
 export async function login(username: string, password: string): Promise<boolean> {
     try {
-        const res = await fetch(`${API_URL}/api/auth/login`, {
+        const res = await adminFetch('/api/auth/login', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, password }),
         })
-        // The API returns a cookie, browser handles it automatically for subsequent requests
-        return res.ok
+        if (!res.ok) return false
+        const data = await res.json() as { csrfToken?: string }
+        if (data.csrfToken) localStorage.setItem(CSRF_KEY, data.csrfToken)
+        return true
     } catch (error) {
         console.error('Login failed:', error)
         return false
@@ -25,9 +91,8 @@ export async function login(username: string, password: string): Promise<boolean
 
 export async function logout(): Promise<boolean> {
     try {
-        const res = await fetch(`${API_URL}/api/auth/logout`, {
-            method: 'POST',
-        })
+        const res = await adminFetch('/api/auth/logout', { method: 'POST' })
+        localStorage.removeItem(CSRF_KEY)
         return res.ok
     } catch (error) {
         console.error('Logout failed:', error)
@@ -36,29 +101,17 @@ export async function logout(): Promise<boolean> {
 }
 
 export async function checkAuth(): Promise<boolean> {
-    // Determine auth status by trying to fetch a protected resource
-    // Ideally we'd have a specific /me endpoint, but /admin/stats works too
     try {
-        const res = await fetch(`${API_URL}/api/admin/stats`, {
-            // We need to pass credentials (cookies) manually if this is server-side, 
-            // or ensure fetch includes credentials: 'include' for client-side cross-origin.
-            // Since this is Next.js App Router, we'll likely use Server Actions or Route Handlers 
-            // that act as a proxy to attach cookies, or rely on client-side fetch from the browser.
-            // For simplicity in this demo, assuming client-side usage or same-domain proxy.
-            // If API is external, we need `credentials: 'include'`.
-        })
-        // If 401/403, not auth
+        const res = await adminFetch('/api/auth/me')
         return res.ok
     } catch {
         return false
     }
 }
 
-
-// Dashboard
 export async function getStats(): Promise<AdminStats | null> {
     try {
-        const res = await fetch(`${API_URL}/api/admin/stats`)
+        const res = await adminFetch('/api/admin/stats')
         if (!res.ok) return null
         return res.json()
     } catch (error) {
@@ -67,11 +120,9 @@ export async function getStats(): Promise<AdminStats | null> {
     }
 }
 
-// Projects CRUD
-export async function getAllProjects(): Promise<any[]> {
+export async function getAllProjects(): Promise<AdminProject[]> {
     try {
-        // Fetching with default 'en' locale for list view
-        const res = await fetch(`${API_URL}/api/v1/projects?lang=en`)
+        const res = await adminFetch('/api/admin/projects?limit=100&sort=updated_desc&status=all')
         if (!res.ok) return []
         return res.json()
     } catch (error) {
@@ -80,9 +131,9 @@ export async function getAllProjects(): Promise<any[]> {
     }
 }
 
-export async function getProject(id: string): Promise<Project | null> {
+export async function getProject(id: string): Promise<AdminProject | null> {
     try {
-        const res = await fetch(`${API_URL}/api/admin/projects/${id}`)
+        const res = await adminFetch(`/api/admin/projects/${id}`)
         if (!res.ok) return null
         return res.json()
     } catch (error) {
@@ -93,9 +144,9 @@ export async function getProject(id: string): Promise<Project | null> {
 
 export async function createProject(formData: FormData): Promise<boolean> {
     try {
-        const res = await fetch(`${API_URL}/api/admin/projects`, {
+        const res = await adminFetch('/api/admin/projects', {
             method: 'POST',
-            body: formData, // Browser sets Content-Type to multipart/form-data automatically
+            body: formData,
         })
         return res.ok
     } catch (error) {
@@ -106,7 +157,7 @@ export async function createProject(formData: FormData): Promise<boolean> {
 
 export async function updateProject(id: string, formData: FormData): Promise<boolean> {
     try {
-        const res = await fetch(`${API_URL}/api/admin/projects/${id}`, {
+        const res = await adminFetch(`/api/admin/projects/${id}`, {
             method: 'PUT',
             body: formData,
         })
@@ -119,12 +170,83 @@ export async function updateProject(id: string, formData: FormData): Promise<boo
 
 export async function deleteProject(id: string): Promise<boolean> {
     try {
-        const res = await fetch(`${API_URL}/api/admin/projects/${id}`, {
+        const res = await adminFetch(`/api/admin/projects/${id}`, {
             method: 'DELETE',
         })
         return res.ok
     } catch (error) {
         console.error('Delete project failed:', error)
+        return false
+    }
+}
+
+export async function getAllAwards(): Promise<AdminAward[]> {
+    try {
+        const res = await adminFetch('/api/admin/awards?limit=100&sort=updated_desc&status=all')
+        if (!res.ok) return []
+        return res.json()
+    } catch (error) {
+        console.error('Get all awards failed:', error)
+        return []
+    }
+}
+
+export async function getAuditLogs(): Promise<AuditLog[]> {
+    try {
+        const res = await adminFetch('/api/admin/audit-logs?limit=10')
+        if (!res.ok) return []
+        return res.json()
+    } catch (error) {
+        console.error('Get audit logs failed:', error)
+        return []
+    }
+}
+
+export async function getAward(id: string): Promise<AdminAward | null> {
+    try {
+        const res = await adminFetch(`/api/admin/awards/${id}`)
+        if (!res.ok) return null
+        return res.json()
+    } catch (error) {
+        console.error('Get award failed:', error)
+        return null
+    }
+}
+
+export async function createAward(payload: AwardPayload): Promise<boolean> {
+    try {
+        const res = await adminFetch('/api/admin/awards', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        })
+        return res.ok
+    } catch (error) {
+        console.error('Create award failed:', error)
+        return false
+    }
+}
+
+export async function updateAward(id: string, payload: AwardPayload): Promise<boolean> {
+    try {
+        const res = await adminFetch(`/api/admin/awards/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        })
+        return res.ok
+    } catch (error) {
+        console.error('Update award failed:', error)
+        return false
+    }
+}
+
+export async function deleteAward(id: string): Promise<boolean> {
+    try {
+        const res = await adminFetch(`/api/admin/awards/${id}`, {
+            method: 'DELETE',
+        })
+        return res.ok
+    } catch (error) {
+        console.error('Delete award failed:', error)
         return false
     }
 }

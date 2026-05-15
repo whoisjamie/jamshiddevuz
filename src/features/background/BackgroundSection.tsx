@@ -1,6 +1,6 @@
 import { GraduationCap, Briefcase, Calendar, MapPin } from "lucide-react"
 import { Section } from "@/components/common/Section"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useTranslations } from "next-intl"
 
