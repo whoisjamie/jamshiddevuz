@@ -1,4 +1,4 @@
-import { Project } from '@/types/project'
+import { Project, SkillGroup } from '@/types/project'
 
 interface ApiProjectImage {
     image_url: string
@@ -11,6 +11,8 @@ interface ApiProject {
     slug: string
     title: string
     description: string
+    overview?: string
+    detail_style?: 'pso' | 'overview'
     problem: string
     solution: string
     outcome: string
@@ -112,40 +114,86 @@ export async function getProjects(locale: string): Promise<Project[]> {
         const data: unknown = await res.json()
         if (!Array.isArray(data)) return fallbackProjects
 
-        return data.map((item) => {
-            const project = item as ApiProject
-            return {
-                id: project.id,
-                slug: project.slug,
-                title: project.title,
-                description: project.description,
-                details: {
-                    problem: project.problem,
-                    solution: project.solution,
-                    outcome: project.outcome,
-                },
-                technologies: project.technologies || [],
-                githubUrl: project.github_url,
-                liveUrl: project.live_url,
-                imageUrl: project.image_webp_url
-                    ? `${apiUrl}${project.image_webp_url}`
-                    : project.image_url ? `${apiUrl}${project.image_url}` : undefined,
-                imageWebPUrl: project.image_webp_url ? `${apiUrl}${project.image_webp_url}` : undefined,
-                imageAVIFUrl: project.image_avif_url ? `${apiUrl}${project.image_avif_url}` : undefined,
-                thumbnailUrl: project.thumbnail_url ? `${apiUrl}${project.thumbnail_url}` : undefined,
-                images: (project.images ?? []).map((img: ApiProjectImage) => ({
-                    imageUrl: img.image_webp_url
-                        ? `${apiUrl}${img.image_webp_url}`
-                        : `${apiUrl}${img.image_url}`,
-                    imageWebPUrl: img.image_webp_url ? `${apiUrl}${img.image_webp_url}` : undefined,
-                    thumbnailUrl: img.thumbnail_url ? `${apiUrl}${img.thumbnail_url}` : undefined,
-                })),
-                status: project.status,
-            }
-        })
+        return data.map((item) => mapApiProject(item as ApiProject, apiUrl))
     } catch (error) {
         console.error('Error fetching projects from API:', error)
         return fallbackProjects
+    }
+}
+
+function mapApiProject(project: ApiProject, apiUrl: string): Project {
+    return {
+        id: project.id,
+        slug: project.slug,
+        title: project.title,
+        description: project.description,
+        overview: project.overview,
+        detailStyle: project.detail_style ?? 'pso',
+        details: {
+            problem: project.problem,
+            solution: project.solution,
+            outcome: project.outcome,
+        },
+        technologies: project.technologies || [],
+        githubUrl: project.github_url,
+        liveUrl: project.live_url,
+        imageUrl: project.image_webp_url
+            ? `${apiUrl}${project.image_webp_url}`
+            : project.image_url ? `${apiUrl}${project.image_url}` : undefined,
+        imageWebPUrl: project.image_webp_url ? `${apiUrl}${project.image_webp_url}` : undefined,
+        imageAVIFUrl: project.image_avif_url ? `${apiUrl}${project.image_avif_url}` : undefined,
+        thumbnailUrl: project.thumbnail_url ? `${apiUrl}${project.thumbnail_url}` : undefined,
+        images: (project.images ?? []).map((img: ApiProjectImage) => ({
+            imageUrl: img.image_webp_url
+                ? `${apiUrl}${img.image_webp_url}`
+                : `${apiUrl}${img.image_url}`,
+            imageWebPUrl: img.image_webp_url ? `${apiUrl}${img.image_webp_url}` : undefined,
+            thumbnailUrl: img.thumbnail_url ? `${apiUrl}${img.thumbnail_url}` : undefined,
+        })),
+        status: project.status,
+    }
+}
+
+export async function getProjectBySlug(slug: string, locale: string): Promise<Project | null> {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL
+    if (!apiUrl) return null
+
+    try {
+        const res = await fetch(`${apiUrl}/api/v1/projects/${slug}?lang=${locale}`, {
+            next: { revalidate: 3600 },
+        })
+        if (!res.ok) return null
+        const data: unknown = await res.json()
+        return mapApiProject(data as ApiProject, apiUrl)
+    } catch (error) {
+        console.error('Error fetching project by slug:', error)
+        return null
+    }
+}
+
+const staticSkillGroups: SkillGroup[] = [
+    { title: 'Mobile Development', iconName: 'Smartphone', skills: ['Android SDK', 'Kotlin', 'Java', 'Jetpack Compose', 'Flutter', 'Clean Architecture', 'MVVM/MVI', 'Coroutines', 'Dagger/Hilt', 'Retrofit'] },
+    { title: 'Programming Languages', iconName: 'Code2', skills: ['Kotlin', 'Java', 'Python', 'Go', 'JavaScript', 'SQL'] },
+    { title: 'Backend & Systems', iconName: 'Server', skills: ['Python (Django/FastAPI)', 'Go', 'REST APIs', 'System Design', 'Microservices'] },
+    { title: 'Databases', iconName: 'Database', skills: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQLite', 'Room'] },
+    { title: 'Frontend (Foundational)', iconName: 'Layout', skills: ['HTML/CSS', 'JavaScript', 'React', 'Next.js'] },
+    { title: 'Tools & DevOps', iconName: 'Terminal', skills: ['Git', 'CI/CD', 'Docker', 'Gradle', 'Android Studio'] },
+]
+
+export async function getSkills(): Promise<SkillGroup[]> {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL
+    if (!apiUrl) return staticSkillGroups
+
+    try {
+        const res = await fetch(`${apiUrl}/api/v1/settings/skills`, {
+            next: { revalidate: 3600 },
+        })
+        if (!res.ok) return staticSkillGroups
+        const data: unknown = await res.json()
+        if (!Array.isArray(data) || data.length === 0) return staticSkillGroups
+        return data as SkillGroup[]
+    } catch {
+        return staticSkillGroups
     }
 }
 

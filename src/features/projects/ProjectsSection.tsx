@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { getProjects } from "@/lib/services/api-service"
 import { ProjectImageViewer } from "@/features/projects/ProjectImageViewer"
 
+import { ArrowRight } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 
 export async function ProjectsSection() {
@@ -91,25 +92,31 @@ export async function ProjectsSection() {
                             </div>
                         </CardContent>
 
-                        <CardFooter className="flex gap-3">
+                        <CardFooter className="flex flex-wrap gap-2">
+                            <Button asChild variant="ghost" size="sm" className="text-accent hover:text-accent/80">
+                                <Link href={`/${locale}/projects/${project.slug}`}>
+                                    Details <ArrowRight className="ml-1 h-3 w-3" />
+                                </Link>
+                            </Button>
+
                             {project.liveUrl ? (
-                                <Button asChild className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+                                <Button asChild size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">
                                     <Link href={project.liveUrl} target="_blank">
-                                        Live Demo <ArrowUpRight className="ml-2 h-4 w-4" />
+                                        Live Demo <ArrowUpRight className="ml-1 h-3 w-3" />
                                     </Link>
                                 </Button>
                             ) : (
-                                <Button disabled className="w-full opacity-50">Live Demo</Button>
+                                <Button disabled size="sm" className="opacity-50">Live Demo</Button>
                             )}
 
                             {project.githubUrl ? (
-                                <Button asChild variant="outline" className="w-full">
+                                <Button asChild variant="outline" size="sm">
                                     <Link href={project.githubUrl} target="_blank">
-                                        GitHub <Github className="ml-2 h-4 w-4" />
+                                        GitHub <Github className="ml-1 h-3 w-3" />
                                     </Link>
                                 </Button>
                             ) : (
-                                <Button disabled variant="outline" className="w-full">GitHub</Button>
+                                <Button disabled variant="outline" size="sm">GitHub</Button>
                             )}
                         </CardFooter>
                     </Card>

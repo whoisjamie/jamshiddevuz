@@ -1,4 +1,4 @@
-import { LocalizedContent } from '@/types/project'
+import { LocalizedContent, SkillGroup } from '@/types/project'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 const CSRF_KEY = 'admin_csrf_token'
@@ -33,10 +33,16 @@ export interface AdminProject {
     thumbnail_url: string
     is_featured: boolean
     status: ContentStatus
+    detail_style: 'pso' | 'overview'
     content: LocalizedContent
     images: ProjectImage[]
     created_at: number
     updated_at: number
+}
+
+export interface PageResult<T> {
+    data: T[]
+    total: number
 }
 
 export interface AdminAward {
@@ -315,6 +321,61 @@ export async function deleteAward(id: string): Promise<boolean> {
         return res.ok
     } catch (error) {
         console.error('Delete award failed:', error)
+        return false
+    }
+}
+
+// --- Paginated list endpoints ---
+
+export async function getProjectsPage(page: number, limit: number): Promise<PageResult<AdminProject>> {
+    try {
+        const res = await adminFetch(`/api/admin/projects?page=${page}&limit=${limit}&sort=updated_desc&status=all`)
+        if (!res.ok) return { data: [], total: 0 }
+        const total = parseInt(res.headers.get('X-Total-Count') ?? '0', 10)
+        const data = await res.json() as AdminProject[]
+        return { data, total }
+    } catch (error) {
+        console.error('Get projects page failed:', error)
+        return { data: [], total: 0 }
+    }
+}
+
+export async function getAwardsPage(page: number, limit: number): Promise<PageResult<AdminAward>> {
+    try {
+        const res = await adminFetch(`/api/admin/awards?page=${page}&limit=${limit}&sort=updated_desc&status=all`)
+        if (!res.ok) return { data: [], total: 0 }
+        const total = parseInt(res.headers.get('X-Total-Count') ?? '0', 10)
+        const data = await res.json() as AdminAward[]
+        return { data, total }
+    } catch (error) {
+        console.error('Get awards page failed:', error)
+        return { data: [], total: 0 }
+    }
+}
+
+// --- Skills settings ---
+
+export async function getAdminSkills(): Promise<SkillGroup[]> {
+    try {
+        const res = await adminFetch('/api/admin/settings/skills')
+        if (res.status === 404) return []
+        if (!res.ok) return []
+        return res.json()
+    } catch (error) {
+        console.error('Get skills failed:', error)
+        return []
+    }
+}
+
+export async function updateAdminSkills(groups: SkillGroup[]): Promise<boolean> {
+    try {
+        const res = await adminFetch('/api/admin/settings/skills', {
+            method: 'PUT',
+            body: JSON.stringify(groups),
+        })
+        return res.ok
+    } catch (error) {
+        console.error('Update skills failed:', error)
         return false
     }
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, FolderKanban, LogOut, ExternalLink, Trophy, Home } from "lucide-react"
+import { LayoutDashboard, FolderKanban, LogOut, ExternalLink, Trophy, Home, Wrench } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { logout } from "@/lib/services/admin-service"
@@ -28,6 +28,11 @@ const navItems = [
         href: "/admin/awards",
         label: "Awards",
         icon: Trophy
+    },
+    {
+        href: "/admin/skills",
+        label: "Skills",
+        icon: Wrench
     }
 ]
 

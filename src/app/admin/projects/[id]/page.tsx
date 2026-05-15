@@ -52,6 +52,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
     const [liveUrl, setLiveUrl] = useState("")
     const [isFeatured, setIsFeatured] = useState(false)
     const [status, setStatus] = useState<ContentStatus>("draft")
+    const [detailStyle, setDetailStyle] = useState<"pso" | "overview">("pso")
 
     // Hero image
     const [heroFile, setHeroFile] = useState<File | null>(null)
@@ -83,6 +84,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                 setLiveUrl(project.live_url || "")
                 setIsFeatured(project.is_featured)
                 setStatus(project.status)
+                setDetailStyle(project.detail_style ?? "pso")
                 setCurrentHeroUrl(project.image_url || "")
                 setHeroPreview(project.image_url || "")
                 setContent(project.content)
@@ -183,6 +185,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         formData.append("live_url", liveUrl)
         formData.append("is_featured", String(isFeatured))
         formData.append("status", status)
+        formData.append("detail_style", detailStyle)
         if (heroFile) {
             formData.append("image_file", heroFile)
         }
@@ -193,6 +196,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
             const data = content[lang.code]
             formData.append(`title_${lang.code}`, data.title)
             formData.append(`description_${lang.code}`, data.description)
+            formData.append(`details_${lang.code}`, data.details ?? "")
             formData.append(`problem_${lang.code}`, data.problem)
             formData.append(`solution_${lang.code}`, data.solution)
             formData.append(`outcome_${lang.code}`, data.outcome)
@@ -233,7 +237,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                 {/* ── Core fields ── */}
                 <Card>
                     <CardContent className="pt-6 space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="space-y-2">
                                 <Label htmlFor="slug">Slug</Label>
                                 <Input
@@ -265,6 +269,18 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                     <option value="draft">Draft</option>
                                     <option value="published">Published</option>
                                     <option value="archived">Archived</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="detailStyle">Detail Style</Label>
+                                <select
+                                    id="detailStyle"
+                                    value={detailStyle}
+                                    onChange={e => { setDetailStyle(e.target.value as "pso" | "overview"); setDirty(true) }}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <option value="pso">PSO (Problem / Solution / Outcome)</option>
+                                    <option value="overview">Overview (single paragraph)</option>
                                 </select>
                             </div>
                         </div>
@@ -484,7 +500,21 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                             />
                         </div>
 
-                        <div className="grid gap-4 md:grid-cols-3">
+                        {detailStyle === "overview" && (
+                            <div className="space-y-2">
+                                <Label htmlFor={`details-${activeLang}`}>Overview ({activeLang.toUpperCase()})</Label>
+                                <p className="text-xs text-muted-foreground">Single paragraph shown on the detail page instead of Problem / Solution / Outcome.</p>
+                                <Textarea
+                                    id={`details-${activeLang}`}
+                                    value={activeContent.details ?? ""}
+                                    onChange={e => handleContentChange("details", e.target.value)}
+                                    placeholder="A concise overview of this project..."
+                                    rows={5}
+                                />
+                            </div>
+                        )}
+
+                        <div className={`grid gap-4 md:grid-cols-3 ${detailStyle === "overview" ? "opacity-40 pointer-events-none select-none" : ""}`}>
                             <div className="space-y-2">
                                 <Label htmlFor={`problem-${activeLang}`}>Problem ({activeLang.toUpperCase()})</Label>
                                 <Textarea

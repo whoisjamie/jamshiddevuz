@@ -9,6 +9,8 @@ export interface Project {
     slug: string
     title: string
     description: string
+    overview?: string
+    detailStyle?: 'pso' | 'overview'
     details: {
         problem: string
         solution: string
@@ -25,9 +27,16 @@ export interface Project {
     status?: 'draft' | 'published' | 'archived'
 }
 
+export interface SkillGroup {
+    title: string
+    iconName: string
+    skills: string[]
+}
+
 export interface ContentDetail {
     title: string
     description: string
+    details: string
     problem: string
     solution: string
     outcome: string
@@ -40,7 +49,7 @@ export interface LocalizedContent {
 }
 
 export const emptyLocalizedContent = (): LocalizedContent => ({
-    en: { title: '', description: '', problem: '', solution: '', outcome: '' },
-    uz: { title: '', description: '', problem: '', solution: '', outcome: '' },
-    ru: { title: '', description: '', problem: '', solution: '', outcome: '' },
+    en: { title: '', description: '', details: '', problem: '', solution: '', outcome: '' },
+    uz: { title: '', description: '', details: '', problem: '', solution: '', outcome: '' },
+    ru: { title: '', description: '', details: '', problem: '', solution: '', outcome: '' },
 })

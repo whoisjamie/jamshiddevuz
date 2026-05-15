@@ -2,47 +2,54 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { AdminProject, getAllProjects, deleteProject } from "@/lib/services/admin-service"
+import { AdminProject, getProjectsPage, deleteProject } from "@/lib/services/admin-service"
+import { AdminPagination } from "@/components/admin/AdminPagination"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 
+const LIMIT = 15
+
 export default function AdminProjectsPage() {
     const [projects, setProjects] = useState<AdminProject[]>([])
+    const [total, setTotal] = useState(0)
+    const [page, setPage] = useState(1)
     const [loading, setLoading] = useState(true)
     const [query, setQuery] = useState("")
 
-    const fetchProjects = async () => {
-        const data = await getAllProjects()
-        setProjects(data)
+    const fetchPage = async (p: number) => {
+        setLoading(true)
+        const result = await getProjectsPage(p, LIMIT)
+        setProjects(result.data)
+        setTotal(result.total)
+        setPage(p)
         setLoading(false)
     }
+
+    useEffect(() => {
+        let active = true
+        getProjectsPage(1, LIMIT).then(result => {
+            if (!active) return
+            setProjects(result.data)
+            setTotal(result.total)
+            setLoading(false)
+        })
+        return () => { active = false }
+    }, [])
 
     const visibleProjects = projects.filter(project => {
         const value = `${project.content.en.title} ${project.slug} ${project.technologies.join(" ")}`.toLowerCase()
         return value.includes(query.toLowerCase())
     })
 
-    useEffect(() => {
-        let active = true
-        getAllProjects().then(data => {
-            if (!active) return
-            setProjects(data)
-            setLoading(false)
-        })
-        return () => {
-            active = false
-        }
-    }, [])
-
     const handleDelete = async (id: string) => {
         if (confirm("Are you sure you want to delete this project?")) {
             setLoading(true)
             const success = await deleteProject(id)
             if (success) {
-                await fetchProjects()
+                await fetchPage(page)
             } else {
                 setLoading(false)
                 alert("Failed to delete project")
@@ -67,7 +74,7 @@ export default function AdminProjectsPage() {
             <Input
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder="Search by title, slug, or technology"
+                placeholder="Filter by title, slug, or technology"
                 className="max-w-md"
             />
 
@@ -104,7 +111,7 @@ export default function AdminProjectsPage() {
                                     <TableCell className="hidden md:table-cell">
                                         <div className="flex gap-1 flex-wrap">
                                             {project.technologies?.slice(0, 3).map((tech: string) => (
-                                                <span key={tech} className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80">
+                                                <span key={tech} className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold border-transparent bg-secondary text-secondary-foreground">
                                                     {tech}
                                                 </span>
                                             ))}
@@ -138,6 +145,13 @@ export default function AdminProjectsPage() {
                     </TableBody>
                 </Table>
             </div>
+
+            <AdminPagination
+                page={page}
+                total={total}
+                limit={LIMIT}
+                onPageChange={fetchPage}
+            />
         </div>
     )
 }

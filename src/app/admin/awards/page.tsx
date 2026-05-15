@@ -4,47 +4,53 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 
-import { AdminAward, deleteAward, getAllAwards } from "@/lib/services/admin-service"
+import { AdminAward, deleteAward, getAwardsPage } from "@/lib/services/admin-service"
+import { AdminPagination } from "@/components/admin/AdminPagination"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
+const LIMIT = 15
+
 export default function AdminAwardsPage() {
     const [awards, setAwards] = useState<AdminAward[]>([])
+    const [total, setTotal] = useState(0)
+    const [page, setPage] = useState(1)
     const [loading, setLoading] = useState(true)
     const [query, setQuery] = useState("")
 
-    const fetchAwards = async () => {
-        const data = await getAllAwards()
-        setAwards(data)
+    const fetchPage = async (p: number) => {
+        setLoading(true)
+        const result = await getAwardsPage(p, LIMIT)
+        setAwards(result.data)
+        setTotal(result.total)
+        setPage(p)
         setLoading(false)
     }
+
+    useEffect(() => {
+        let active = true
+        getAwardsPage(1, LIMIT).then(result => {
+            if (!active) return
+            setAwards(result.data)
+            setTotal(result.total)
+            setLoading(false)
+        })
+        return () => { active = false }
+    }, [])
 
     const visibleAwards = awards.filter(award => {
         const value = `${award.content.en.title} ${award.organization} ${award.year}`.toLowerCase()
         return value.includes(query.toLowerCase())
     })
 
-    useEffect(() => {
-        let active = true
-        getAllAwards().then(data => {
-            if (!active) return
-            setAwards(data)
-            setLoading(false)
-        })
-        return () => {
-            active = false
-        }
-    }, [])
-
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this award?")) return
-
         setLoading(true)
         const success = await deleteAward(id)
         if (success) {
-            await fetchAwards()
+            await fetchPage(page)
         } else {
             setLoading(false)
             alert("Failed to delete award")
@@ -68,7 +74,7 @@ export default function AdminAwardsPage() {
             <Input
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder="Search by title, organization, or year"
+                placeholder="Filter by title, organization, or year"
                 className="max-w-md"
             />
 
@@ -126,6 +132,13 @@ export default function AdminAwardsPage() {
                     </TableBody>
                 </Table>
             </div>
+
+            <AdminPagination
+                page={page}
+                total={total}
+                limit={LIMIT}
+                onPageChange={fetchPage}
+            />
         </div>
     )
 }
