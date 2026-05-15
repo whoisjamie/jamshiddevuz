@@ -1,3 +1,9 @@
+export interface ProjectGalleryImage {
+    imageUrl: string
+    imageWebPUrl?: string
+    thumbnailUrl?: string
+}
+
 export interface Project {
     id?: string
     slug: string
@@ -15,6 +21,7 @@ export interface Project {
     imageWebPUrl?: string
     imageAVIFUrl?: string
     thumbnailUrl?: string
+    images?: ProjectGalleryImage[]
     status?: 'draft' | 'published' | 'archived'
 }
 

@@ -6,6 +6,24 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
     output: 'standalone',
     async headers() {
+        const apiOrigins = [
+            'https://api.jamshiddev.uz',
+            'http://localhost:8080',
+            'http://localhost:*',
+        ].join(' ')
+
+        const csp = [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline'",
+            "style-src 'self' 'unsafe-inline'",
+            `img-src 'self' blob: data: ${apiOrigins} https://cdn-images-1.medium.com https://miro.medium.com https://medium.com`,
+            `connect-src 'self' ${apiOrigins}`,
+            "font-src 'self'",
+            "frame-ancestors 'none'",
+            "object-src 'none'",
+            "base-uri 'self'",
+        ].join('; ')
+
         return [
             {
                 source: '/:path*',
@@ -14,6 +32,7 @@ const nextConfig: NextConfig = {
                     { key: 'X-Frame-Options', value: 'DENY' },
                     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
                     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+                    { key: 'Content-Security-Policy', value: csp },
                 ],
             },
         ];

@@ -4,7 +4,7 @@ import { use, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Save, Trash2, X } from "lucide-react"
+import { ArrowLeft, ChevronLeft, ChevronRight, Save, Trash2, X } from "lucide-react"
 
 import {
     ContentStatus,
@@ -13,6 +13,7 @@ import {
     createProject,
     updateProject,
     deleteProjectImage,
+    reorderProjectImages,
 } from "@/lib/services/admin-service"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -155,6 +156,15 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         } else {
             alert("Failed to delete image")
         }
+    }
+
+    const handleMoveGalleryImage = async (fromIdx: number, toIdx: number) => {
+        if (toIdx < 0 || toIdx >= gallery.length) return
+        const reordered = [...gallery]
+        const [moved] = reordered.splice(fromIdx, 1)
+        reordered.splice(toIdx, 0, moved)
+        setGallery(reordered)
+        await reorderProjectImages(id, reordered.map(img => img.id))
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -327,30 +337,53 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 </p>
                             </div>
 
-                            {/* Existing gallery (edit mode) */}
+                            {/* Existing gallery (edit mode) with reorder controls */}
                             {!isNew && gallery.length > 0 && (
-                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                <div className="flex gap-2 overflow-x-auto pb-1">
                                     {gallery.map((img, idx) => (
                                         <div
                                             key={img.id}
-                                            className="group relative aspect-video overflow-hidden rounded-md border bg-muted"
+                                            className="group relative w-32 shrink-0 rounded-md border bg-muted overflow-hidden"
                                         >
-                                            <Image
-                                                src={buildImageSrc(img.thumbnail_url || img.image_url)}
-                                                alt={`Gallery image ${idx + 1}`}
-                                                fill
-                                                sizes="200px"
-                                                className="object-cover"
-                                                unoptimized
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDeleteGalleryImage(img.id)}
-                                                className="absolute right-1 top-1 rounded-full bg-destructive p-1 opacity-0 shadow transition-opacity group-hover:opacity-100"
-                                                title="Delete image"
-                                            >
-                                                <Trash2 className="h-3 w-3 text-white" />
-                                            </button>
+                                            <div className="relative aspect-video">
+                                                <Image
+                                                    src={buildImageSrc(img.thumbnail_url || img.image_url)}
+                                                    alt={`Gallery image ${idx + 1}`}
+                                                    fill
+                                                    sizes="128px"
+                                                    className="object-cover"
+                                                    unoptimized
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteGalleryImage(img.id)}
+                                                    className="absolute right-1 top-1 rounded-full bg-destructive p-1 opacity-0 shadow transition-opacity group-hover:opacity-100"
+                                                    title="Delete image"
+                                                >
+                                                    <Trash2 className="h-3 w-3 text-white" />
+                                                </button>
+                                            </div>
+                                            <div className="flex items-center justify-between px-1 py-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleMoveGalleryImage(idx, idx - 1)}
+                                                    disabled={idx === 0}
+                                                    className="rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20"
+                                                    title="Move left"
+                                                >
+                                                    <ChevronLeft className="h-3 w-3" />
+                                                </button>
+                                                <span className="text-[10px] text-muted-foreground">{idx + 1}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleMoveGalleryImage(idx, idx + 1)}
+                                                    disabled={idx === gallery.length - 1}
+                                                    className="rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20"
+                                                    title="Move right"
+                                                >
+                                                    <ChevronRight className="h-3 w-3" />
+                                                </button>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

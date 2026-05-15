@@ -1,5 +1,11 @@
 import { Project } from '@/types/project'
 
+interface ApiProjectImage {
+    image_url: string
+    image_webp_url?: string
+    thumbnail_url?: string
+}
+
 interface ApiProject {
     id: string
     slug: string
@@ -15,6 +21,7 @@ interface ApiProject {
     image_webp_url?: string
     image_avif_url?: string
     thumbnail_url?: string
+    images?: ApiProjectImage[]
     status?: 'draft' | 'published' | 'archived'
 }
 
@@ -126,6 +133,13 @@ export async function getProjects(locale: string): Promise<Project[]> {
                 imageWebPUrl: project.image_webp_url ? `${apiUrl}${project.image_webp_url}` : undefined,
                 imageAVIFUrl: project.image_avif_url ? `${apiUrl}${project.image_avif_url}` : undefined,
                 thumbnailUrl: project.thumbnail_url ? `${apiUrl}${project.thumbnail_url}` : undefined,
+                images: (project.images ?? []).map((img: ApiProjectImage) => ({
+                    imageUrl: img.image_webp_url
+                        ? `${apiUrl}${img.image_webp_url}`
+                        : `${apiUrl}${img.image_url}`,
+                    imageWebPUrl: img.image_webp_url ? `${apiUrl}${img.image_webp_url}` : undefined,
+                    thumbnailUrl: img.thumbnail_url ? `${apiUrl}${img.thumbnail_url}` : undefined,
+                })),
                 status: project.status,
             }
         })
