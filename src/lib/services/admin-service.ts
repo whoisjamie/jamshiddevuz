@@ -10,6 +10,17 @@ export interface AdminStats {
     awardCount: number
 }
 
+export interface ProjectImage {
+    id: string
+    project_id: string
+    position: number
+    image_url: string
+    image_webp_url: string
+    image_avif_url: string
+    thumbnail_url: string
+    created_at: number
+}
+
 export interface AdminProject {
     id: string
     slug: string
@@ -23,6 +34,7 @@ export interface AdminProject {
     is_featured: boolean
     status: ContentStatus
     content: LocalizedContent
+    images: ProjectImage[]
     created_at: number
     updated_at: number
 }
@@ -179,6 +191,62 @@ export async function deleteProject(id: string): Promise<boolean> {
         return false
     }
 }
+
+// --- Project gallery image endpoints ---
+
+export async function getProjectImages(projectId: string): Promise<ProjectImage[]> {
+    try {
+        const res = await adminFetch(`/api/admin/projects/${projectId}/images`)
+        if (!res.ok) return []
+        return res.json()
+    } catch (error) {
+        console.error('Get project images failed:', error)
+        return []
+    }
+}
+
+export async function uploadProjectImages(projectId: string, files: File[]): Promise<ProjectImage[]> {
+    try {
+        const formData = new FormData()
+        files.forEach(f => formData.append('images', f))
+        const res = await adminFetch(`/api/admin/projects/${projectId}/images`, {
+            method: 'POST',
+            body: formData,
+        })
+        if (!res.ok) return []
+        return res.json()
+    } catch (error) {
+        console.error('Upload project images failed:', error)
+        return []
+    }
+}
+
+export async function deleteProjectImage(projectId: string, imageId: string): Promise<boolean> {
+    try {
+        const res = await adminFetch(`/api/admin/projects/${projectId}/images/${imageId}`, {
+            method: 'DELETE',
+        })
+        return res.ok
+    } catch (error) {
+        console.error('Delete project image failed:', error)
+        return false
+    }
+}
+
+export async function reorderProjectImages(projectId: string, ids: string[]): Promise<boolean> {
+    try {
+        const res = await adminFetch(`/api/admin/projects/${projectId}/images`, {
+            method: 'PATCH',
+            body: JSON.stringify({ ids }),
+        })
+        return res.ok
+    } catch (error) {
+        console.error('Reorder project images failed:', error)
+        return false
+    }
+}
+
+// --- Award endpoints ---
 
 export async function getAllAwards(): Promise<AdminAward[]> {
     try {

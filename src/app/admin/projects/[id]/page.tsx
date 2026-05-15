@@ -1,12 +1,19 @@
 "use client"
 
-import { use, useEffect, useState } from "react"
+import { use, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Save } from "lucide-react"
+import { ArrowLeft, Save, Trash2, X } from "lucide-react"
 
-import { ContentStatus, getProject, createProject, updateProject } from "@/lib/services/admin-service"
+import {
+    ContentStatus,
+    ProjectImage,
+    getProject,
+    createProject,
+    updateProject,
+    deleteProjectImage,
+} from "@/lib/services/admin-service"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,39 +21,54 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
 import { LocalizedContent, emptyLocalizedContent } from "@/types/project"
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
+
+function buildImageSrc(path: string): string {
+    if (!path) return ""
+    if (path.startsWith("blob:") || path.startsWith("http")) return path
+    return `${API_URL}${path}`
+}
+
 const LANGUAGES = [
-    { code: 'en', label: 'English' },
-    { code: 'uz', label: 'Uzbek' },
-    { code: 'ru', label: 'Russian' },
+    { code: "en", label: "English" },
+    { code: "uz", label: "Uzbek" },
+    { code: "ru", label: "Russian" },
 ] as const
 
-type LanguageCode = (typeof LANGUAGES)[number]['code']
+type LanguageCode = (typeof LANGUAGES)[number]["code"]
 
 export default function ProjectFormPage({ params }: { params: Promise<{ id: string }> }) {
     const router = useRouter()
     const { id } = use(params)
-    const isNew = id === 'new'
+    const isNew = id === "new"
 
     const [loading, setLoading] = useState(false)
     const [fetching, setFetching] = useState(!isNew)
-    const [activeLang, setActiveLang] = useState<LanguageCode>('en')
+    const [activeLang, setActiveLang] = useState<LanguageCode>("en")
     const [slug, setSlug] = useState("")
     const [technologies, setTechnologies] = useState("")
     const [githubUrl, setGithubUrl] = useState("")
     const [liveUrl, setLiveUrl] = useState("")
     const [isFeatured, setIsFeatured] = useState(false)
     const [status, setStatus] = useState<ContentStatus>("draft")
-    const [imageFile, setImageFile] = useState<File | null>(null)
-    const [currentImageUrl, setCurrentImageUrl] = useState("")
+
+    // Hero image
+    const [heroFile, setHeroFile] = useState<File | null>(null)
+    const [currentHeroUrl, setCurrentHeroUrl] = useState("")
+    const [heroPreview, setHeroPreview] = useState("")
+
+    // Gallery: existing images loaded from API + new files queued for upload
+    const [gallery, setGallery] = useState<ProjectImage[]>([])
+    const [newGalleryFiles, setNewGalleryFiles] = useState<File[]>([])
+    const [galleryPreviews, setGalleryPreviews] = useState<string[]>([])
+    const galleryInputRef = useRef<HTMLInputElement>(null)
+
     const [content, setContent] = useState<LocalizedContent>(() => emptyLocalizedContent())
     const [dirty, setDirty] = useState(false)
     const [error, setError] = useState("")
-    const [previewImage, setPreviewImage] = useState("")
 
     useEffect(() => {
-        if (isNew) {
-            return
-        }
+        if (isNew) return
 
         let active = true
         const fetchProject = async () => {
@@ -60,35 +82,34 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                 setLiveUrl(project.live_url || "")
                 setIsFeatured(project.is_featured)
                 setStatus(project.status)
-                setCurrentImageUrl(project.image_url || "")
-                setPreviewImage(project.image_url || "")
+                setCurrentHeroUrl(project.image_url || "")
+                setHeroPreview(project.image_url || "")
                 setContent(project.content)
+                setGallery(project.images ?? [])
             }
             setFetching(false)
         }
 
         void fetchProject()
-        return () => {
-            active = false
-        }
+        return () => { active = false }
     }, [id, isNew])
 
+    // Warn before leaving with unsaved changes
     useEffect(() => {
         if (!dirty) return
-        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-            event.preventDefault()
-        }
-        window.addEventListener("beforeunload", handleBeforeUnload)
-        return () => window.removeEventListener("beforeunload", handleBeforeUnload)
+        const handle = (e: BeforeUnloadEvent) => { e.preventDefault() }
+        window.addEventListener("beforeunload", handle)
+        return () => window.removeEventListener("beforeunload", handle)
     }, [dirty])
 
+    // Revoke blob URLs on unmount
     useEffect(() => {
         return () => {
-            if (previewImage.startsWith("blob:")) {
-                URL.revokeObjectURL(previewImage)
-            }
+            if (heroPreview.startsWith("blob:")) URL.revokeObjectURL(heroPreview)
+            galleryPreviews.forEach(url => { if (url.startsWith("blob:")) URL.revokeObjectURL(url) })
         }
-    }, [previewImage])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const handleContentChange = (field: keyof LocalizedContent[LanguageCode], value: string) => {
         setDirty(true)
@@ -97,11 +118,43 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         }
         setContent(prev => ({
             ...prev,
-            [activeLang]: {
-                ...prev[activeLang],
-                [field]: value,
-            },
+            [activeLang]: { ...prev[activeLang], [field]: value },
         }))
+    }
+
+    const handleHeroChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] || null
+        setHeroFile(file)
+        if (heroPreview.startsWith("blob:")) URL.revokeObjectURL(heroPreview)
+        setHeroPreview(file ? URL.createObjectURL(file) : currentHeroUrl)
+        setDirty(true)
+    }
+
+    const handleGalleryFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || [])
+        if (files.length === 0) return
+        const previews = files.map(f => URL.createObjectURL(f))
+        setNewGalleryFiles(prev => [...prev, ...files])
+        setGalleryPreviews(prev => [...prev, ...previews])
+        setDirty(true)
+        // reset input so the same files can be selected again if needed
+        e.target.value = ""
+    }
+
+    const removeNewGalleryFile = (index: number) => {
+        URL.revokeObjectURL(galleryPreviews[index])
+        setNewGalleryFiles(prev => prev.filter((_, i) => i !== index))
+        setGalleryPreviews(prev => prev.filter((_, i) => i !== index))
+    }
+
+    const handleDeleteGalleryImage = async (imageId: string) => {
+        if (!confirm("Delete this gallery image? This cannot be undone.")) return
+        const success = await deleteProjectImage(id, imageId)
+        if (success) {
+            setGallery(prev => prev.filter(img => img.id !== imageId))
+        } else {
+            alert("Failed to delete image")
+        }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -120,9 +173,11 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         formData.append("live_url", liveUrl)
         formData.append("is_featured", String(isFeatured))
         formData.append("status", status)
-        if (imageFile) {
-            formData.append("image_file", imageFile)
+        if (heroFile) {
+            formData.append("image_file", heroFile)
         }
+        // Append queued gallery files — backend processes them under the "gallery" key
+        newGalleryFiles.forEach(f => formData.append("gallery", f))
 
         LANGUAGES.forEach(lang => {
             const data = content[lang.code]
@@ -148,10 +203,11 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
     }
 
     if (fetching) {
-        return <div>Loading...</div>
+        return <div className="p-8 text-muted-foreground">Loading…</div>
     }
 
     const activeContent = content[activeLang]
+
     return (
         <div className="space-y-6 max-w-4xl mx-auto pb-10">
             <div className="flex items-center gap-4">
@@ -164,6 +220,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
+                {/* ── Core fields ── */}
                 <Card>
                     <CardContent className="pt-6 space-y-4">
                         <div className="grid gap-4 sm:grid-cols-3">
@@ -173,7 +230,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                     id="slug"
                                     value={slug}
                                     onChange={e => { setSlug(e.target.value); setDirty(true) }}
-                                    placeholder="android-clean-architecture"
+                                    placeholder="my-project"
                                     pattern="[a-z0-9]+(-[a-z0-9]+)*"
                                     required
                                 />
@@ -234,29 +291,124 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                             <Label htmlFor="isFeatured">Feature this project</Label>
                         </div>
 
+                        {/* ── Hero image ── */}
                         <div className="space-y-2">
-                            <Label htmlFor="image">Project Image</Label>
+                            <Label htmlFor="heroImage">Hero Image</Label>
+                            <p className="text-xs text-muted-foreground">
+                                Displayed as the main card image on the public site.
+                            </p>
                             <Input
-                                id="image"
+                                id="heroImage"
                                 type="file"
                                 accept="image/png,image/jpeg,image/webp,image/gif"
-                                onChange={e => {
-                                    const file = e.target.files?.[0] || null
-                                    setImageFile(file)
-                                    setPreviewImage(file ? URL.createObjectURL(file) : currentImageUrl)
-                                    setDirty(true)
-                                }}
+                                onChange={handleHeroChange}
                                 className="cursor-pointer"
                             />
-                            {previewImage && (
+                            {heroPreview && (
                                 <div className="relative h-32 w-full overflow-hidden rounded-md border sm:w-64">
-                                    <Image src={previewImage} alt="" fill sizes="256px" className="object-cover" unoptimized={previewImage.startsWith("blob:")} />
+                                    <Image
+                                        src={buildImageSrc(heroPreview)}
+                                        alt="Hero preview"
+                                        fill
+                                        sizes="256px"
+                                        className="object-cover"
+                                        unoptimized
+                                    />
                                 </div>
                             )}
+                        </div>
+
+                        {/* ── Gallery images ── */}
+                        <div className="space-y-3">
+                            <div>
+                                <Label>Gallery Images</Label>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                    Additional screenshots or visuals. Max 10 per upload.
+                                </p>
+                            </div>
+
+                            {/* Existing gallery (edit mode) */}
+                            {!isNew && gallery.length > 0 && (
+                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    {gallery.map((img, idx) => (
+                                        <div
+                                            key={img.id}
+                                            className="group relative aspect-video overflow-hidden rounded-md border bg-muted"
+                                        >
+                                            <Image
+                                                src={buildImageSrc(img.thumbnail_url || img.image_url)}
+                                                alt={`Gallery image ${idx + 1}`}
+                                                fill
+                                                sizes="200px"
+                                                className="object-cover"
+                                                unoptimized
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteGalleryImage(img.id)}
+                                                className="absolute right-1 top-1 rounded-full bg-destructive p-1 opacity-0 shadow transition-opacity group-hover:opacity-100"
+                                                title="Delete image"
+                                            >
+                                                <Trash2 className="h-3 w-3 text-white" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* New files queued for upload */}
+                            {galleryPreviews.length > 0 && (
+                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    {galleryPreviews.map((url, i) => (
+                                        <div
+                                            key={i}
+                                            className="group relative aspect-video overflow-hidden rounded-md border bg-muted"
+                                        >
+                                            <Image
+                                                src={url}
+                                                alt={`New image ${i + 1}`}
+                                                fill
+                                                sizes="200px"
+                                                className="object-cover"
+                                                unoptimized
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => removeNewGalleryFile(i)}
+                                                className="absolute right-1 top-1 rounded-full bg-destructive p-1 opacity-0 shadow transition-opacity group-hover:opacity-100"
+                                                title="Remove"
+                                            >
+                                                <X className="h-3 w-3 text-white" />
+                                            </button>
+                                            <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px] text-white">
+                                                New
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => galleryInputRef.current?.click()}
+                            >
+                                Add Images
+                            </Button>
+                            <input
+                                ref={galleryInputRef}
+                                type="file"
+                                multiple
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                onChange={handleGalleryFilesChange}
+                                className="hidden"
+                            />
                         </div>
                     </CardContent>
                 </Card>
 
+                {/* ── Localized content ── */}
                 <Card>
                     <div className="border-b px-6 py-2 bg-muted/30 flex gap-2 overflow-x-auto">
                         {LANGUAGES.map(lang => (
@@ -264,10 +416,11 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 key={lang.code}
                                 type="button"
                                 onClick={() => setActiveLang(lang.code)}
-                                className={`px-4 py-2 text-sm font-medium rounded-t-md transition-colors ${activeLang === lang.code
-                                    ? "bg-background text-primary border-t border-x border-b-transparent translate-y-[1px]"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                                    }`}
+                                className={`px-4 py-2 text-sm font-medium rounded-t-md transition-colors ${
+                                    activeLang === lang.code
+                                        ? "bg-background text-primary border-t border-x border-b-transparent translate-y-[1px]"
+                                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                }`}
                             >
                                 {lang.label}
                             </button>
@@ -280,9 +433,9 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                             <Input
                                 id={`title-${activeLang}`}
                                 value={activeContent.title}
-                                onChange={e => handleContentChange('title', e.target.value)}
+                                onChange={e => handleContentChange("title", e.target.value)}
                                 placeholder="Project Title"
-                                required={activeLang === 'en'}
+                                required={activeLang === "en"}
                             />
                         </div>
 
@@ -291,10 +444,10 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                             <Textarea
                                 id={`description-${activeLang}`}
                                 value={activeContent.description}
-                                onChange={e => handleContentChange('description', e.target.value)}
+                                onChange={e => handleContentChange("description", e.target.value)}
                                 placeholder="Short description..."
                                 rows={3}
-                                required={activeLang === 'en'}
+                                required={activeLang === "en"}
                             />
                         </div>
 
@@ -304,7 +457,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 <Textarea
                                     id={`problem-${activeLang}`}
                                     value={activeContent.problem}
-                                    onChange={e => handleContentChange('problem', e.target.value)}
+                                    onChange={e => handleContentChange("problem", e.target.value)}
                                     rows={4}
                                 />
                             </div>
@@ -313,7 +466,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 <Textarea
                                     id={`solution-${activeLang}`}
                                     value={activeContent.solution}
-                                    onChange={e => handleContentChange('solution', e.target.value)}
+                                    onChange={e => handleContentChange("solution", e.target.value)}
                                     rows={4}
                                 />
                             </div>
@@ -322,7 +475,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 <Textarea
                                     id={`outcome-${activeLang}`}
                                     value={activeContent.outcome}
-                                    onChange={e => handleContentChange('outcome', e.target.value)}
+                                    onChange={e => handleContentChange("outcome", e.target.value)}
                                     rows={4}
                                 />
                             </div>
@@ -331,10 +484,14 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                         <div className="rounded-md border bg-muted/20 p-4">
                             <div className="mb-2 flex items-center justify-between gap-3">
                                 <p className="text-sm font-medium">Live Preview</p>
-                                <span className="rounded-full bg-secondary px-2 py-0.5 text-xs capitalize text-secondary-foreground">{status}</span>
+                                <span className="rounded-full bg-secondary px-2 py-0.5 text-xs capitalize text-secondary-foreground">
+                                    {status}
+                                </span>
                             </div>
                             <h2 className="text-lg font-semibold">{activeContent.title || "Project title"}</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">{activeContent.description || "Project description preview"}</p>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                {activeContent.description || "Project description preview"}
+                            </p>
                             <div className="mt-3 grid gap-2 text-sm md:grid-cols-3">
                                 <p><strong>Problem:</strong> {activeContent.problem || "Not set"}</p>
                                 <p><strong>Solution:</strong> {activeContent.solution || "Not set"}</p>
@@ -344,14 +501,16 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                     </CardContent>
                 </Card>
 
-                {error && <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+                {error && (
+                    <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
+                )}
 
                 <div className="flex justify-end gap-4">
                     <Button variant="outline" asChild>
                         <Link href="/admin/projects">Cancel</Link>
                     </Button>
                     <Button type="submit" disabled={loading} className="min-w-[120px]">
-                        {loading ? "Saving..." : (
+                        {loading ? "Saving…" : (
                             <>
                                 <Save className="mr-2 h-4 w-4" /> Save Project
                             </>
