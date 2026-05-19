@@ -3,7 +3,7 @@ import { Section } from "@/components/common/Section"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { getLocale, getTranslations } from "next-intl/server"
-import { GitPullRequest, GraduationCap, Lightbulb, Megaphone, Trophy, Users } from "lucide-react"
+import { ExternalLink, GitPullRequest, GraduationCap, Lightbulb, Megaphone, Trophy, Users } from "lucide-react"
 
 const iconMap = {
     trophy: Trophy,
@@ -49,10 +49,21 @@ export async function AwardsSection() {
                                 {award.organization}
                             </p>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="flex flex-1 flex-col">
                             <p className="text-sm leading-relaxed text-muted-foreground">
                                 {award.description}
                             </p>
+                            {award.certificateUrl && (
+                                <a
+                                    href={award.certificateUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-medium text-accent hover:underline"
+                                >
+                                    View certificate
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                </a>
+                            )}
                         </CardContent>
                     </Card>
                 ))}

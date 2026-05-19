@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import '@/app/globals.css'
-import { cn } from '@/lib/utils'
 import { NextIntlClientProvider } from 'next-intl';
 import { SiteHeader } from '@/components/common/SiteHeader'
 import { SiteFooter } from '@/components/common/SiteFooter'
@@ -10,8 +8,6 @@ import { StructuredData } from '@/components/common/StructuredData'
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/navigation';
-
-const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Jamshidbek | Senior Backend Engineer',
@@ -43,7 +39,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className="dark" suppressHydrationWarning>
-      <body className={cn(inter.className, 'min-h-screen bg-background font-sans antialiased')}>
+      <body className="min-h-screen bg-background font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
           <div className="flex min-h-screen flex-col">
             <StructuredData />

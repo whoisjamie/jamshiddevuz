@@ -34,6 +34,9 @@ export interface Award {
     iconName: string
     title: string
     description: string
+    certificateUrl?: string
+    certificateType?: string
+    certificateName?: string
 }
 
 interface ApiAward {
@@ -43,6 +46,9 @@ interface ApiAward {
     icon_name: string
     title: string
     description: string
+    certificate_url?: string
+    certificate_type?: string
+    certificate_name?: string
 }
 
 const fallbackProjects: Project[] = [
@@ -224,6 +230,9 @@ export async function getAwards(locale: string): Promise<Award[]> {
                 year: award.year,
                 description: award.description,
                 iconName: award.icon_name,
+                certificateUrl: award.certificate_url ? `${apiUrl}${award.certificate_url}` : undefined,
+                certificateType: award.certificate_type,
+                certificateName: award.certificate_name,
             }
         })
     } catch (error) {

@@ -50,6 +50,9 @@ export interface AdminAward {
     year: string
     organization: string
     icon_name: string
+    certificate_url: string
+    certificate_type: string
+    certificate_name: string
     status: ContentStatus
     content: LocalizedContent
     created_at: number
@@ -62,6 +65,8 @@ export interface AwardPayload {
     icon_name: string
     status: ContentStatus
     content: LocalizedContent
+    certificateFile?: File | null
+    removeCertificate?: boolean
 }
 
 export interface AuditLog {
@@ -291,7 +296,7 @@ export async function createAward(payload: AwardPayload): Promise<boolean> {
     try {
         const res = await adminFetch('/api/admin/awards', {
             method: 'POST',
-            body: JSON.stringify(payload),
+            body: awardFormData(payload),
         })
         return res.ok
     } catch (error) {
@@ -304,13 +309,29 @@ export async function updateAward(id: string, payload: AwardPayload): Promise<bo
     try {
         const res = await adminFetch(`/api/admin/awards/${id}`, {
             method: 'PUT',
-            body: JSON.stringify(payload),
+            body: awardFormData(payload),
         })
         return res.ok
     } catch (error) {
         console.error('Update award failed:', error)
         return false
     }
+}
+
+function awardFormData(payload: AwardPayload): FormData {
+    const formData = new FormData()
+    formData.set('year', payload.year)
+    formData.set('organization', payload.organization)
+    formData.set('icon_name', payload.icon_name)
+    formData.set('status', payload.status)
+    formData.set('content', JSON.stringify(payload.content))
+    if (payload.certificateFile) {
+        formData.set('certificate_file', payload.certificateFile)
+    }
+    if (payload.removeCertificate) {
+        formData.set('remove_certificate', 'true')
+    }
+    return formData
 }
 
 export async function deleteAward(id: string): Promise<boolean> {

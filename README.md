@@ -61,6 +61,22 @@ npx shadcn-ui@latest add [component-name]
 - **Formatting**: `npm run format`
 - **Type Checking**: Part of `npm run build`
 
+## Admin CMS
+
+The admin area uses the Go backend at `NEXT_PUBLIC_API_URL`.
+
+- **Projects**: managed with multilingual content, status, hero images, and gallery images.
+- **Awards**: managed with multilingual content, status, and optional certificate attachments.
+- **Award certificates**: the admin award form accepts PDF and image uploads (`pdf`, `jpg`, `jpeg`, `png`, `webp`, `gif`). Public award cards show a certificate link when an attachment exists.
+- **Skills**: managed as JSON-backed skill groups through `/api/admin/settings/skills`; a missing setting returns an empty array.
+
+Required production environment:
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://jamshiddev.uz
+NEXT_PUBLIC_API_URL=https://api.jamshiddev.uz
+```
+
 ## Philosophy
 
 - **Clean Architecture**: Separation of concerns, organized directory structure.
@@ -86,5 +102,4 @@ npx shadcn-ui@latest add [component-name]
 - **Sticky Header**: Uses `sticky top-0` with backdrop blur.
 - **Scroll Offsets**: Feature sections use `<Section id="...">` which applies `scroll-m-20`. This ensures that when an anchor link is clicked, the section title is not hidden behind the header.
 - **Section IDs**: Standard IDs used: `profile`, `projects`, `background`, `contact`.
-
 

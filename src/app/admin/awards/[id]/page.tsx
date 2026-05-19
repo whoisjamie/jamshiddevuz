@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Save } from "lucide-react"
+import { ArrowLeft, FileText, ImageIcon, Save, Trash2, Upload } from "lucide-react"
 
 import { ContentStatus, createAward, getAward, updateAward } from "@/lib/services/admin-service"
 import { Button } from "@/components/ui/button"
@@ -34,6 +34,11 @@ export default function AwardFormPage({ params }: { params: Promise<{ id: string
     const [iconName, setIconName] = useState("trophy")
     const [status, setStatus] = useState<ContentStatus>("draft")
     const [content, setContent] = useState<LocalizedContent>(() => emptyLocalizedContent())
+    const [certificateUrl, setCertificateUrl] = useState("")
+    const [certificateType, setCertificateType] = useState("")
+    const [certificateName, setCertificateName] = useState("")
+    const [certificateFile, setCertificateFile] = useState<File | null>(null)
+    const [removeCertificate, setRemoveCertificate] = useState(false)
     const [dirty, setDirty] = useState(false)
     const [error, setError] = useState("")
 
@@ -53,6 +58,9 @@ export default function AwardFormPage({ params }: { params: Promise<{ id: string
                 setIconName(award.icon_name || "trophy")
                 setStatus(award.status)
                 setContent(award.content)
+                setCertificateUrl(award.certificate_url || "")
+                setCertificateType(award.certificate_type || "")
+                setCertificateName(award.certificate_name || "")
             }
             setFetching(false)
         }
@@ -98,6 +106,8 @@ export default function AwardFormPage({ params }: { params: Promise<{ id: string
             icon_name: iconName,
             status,
             content,
+            certificateFile,
+            removeCertificate,
         }
 
         const success = isNew
@@ -112,6 +122,23 @@ export default function AwardFormPage({ params }: { params: Promise<{ id: string
             alert("Failed to save award")
             setLoading(false)
         }
+    }
+
+    const handleCertificateFile = (file: File | null) => {
+        setCertificateFile(file)
+        if (file) {
+            setRemoveCertificate(false)
+        }
+        setDirty(true)
+    }
+
+    const handleRemoveCertificate = () => {
+        setCertificateFile(null)
+        setCertificateUrl("")
+        setCertificateType("")
+        setCertificateName("")
+        setRemoveCertificate(true)
+        setDirty(true)
     }
 
     if (fetching) {
@@ -172,6 +199,60 @@ export default function AwardFormPage({ params }: { params: Promise<{ id: string
                                     <option value="archived">Archived</option>
                                 </select>
                             </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardContent className="space-y-4 pt-6">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <Label htmlFor="certificate">Certificate file</Label>
+                                <p className="mt-1 text-sm text-muted-foreground">Upload a PDF or image certificate for this award.</p>
+                            </div>
+                            {(certificateUrl || certificateFile) && (
+                                <Button type="button" variant="outline" className="text-destructive hover:text-destructive" onClick={handleRemoveCertificate}>
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Remove
+                                </Button>
+                            )}
+                        </div>
+                        <div className="flex flex-col gap-3 rounded-md border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted">
+                                    {certificateType === "image" || certificateFile?.type.startsWith("image/")
+                                        ? <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                                        : <FileText className="h-5 w-5 text-muted-foreground" />}
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-medium">
+                                        {certificateFile?.name || certificateName || "No certificate attached"}
+                                    </p>
+                                    {certificateUrl && !certificateFile && (
+                                        <a
+                                            href={`${process.env.NEXT_PUBLIC_API_URL || ""}${certificateUrl}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="text-sm text-accent hover:underline"
+                                        >
+                                            View current file
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                            <Button type="button" variant="outline" asChild>
+                                <label htmlFor="certificate" className="cursor-pointer">
+                                    <Upload className="mr-2 h-4 w-4" />
+                                    Choose File
+                                </label>
+                            </Button>
+                            <Input
+                                id="certificate"
+                                type="file"
+                                accept="application/pdf,image/jpeg,image/png,image/webp,image/gif"
+                                className="hidden"
+                                onChange={e => handleCertificateFile(e.target.files?.[0] ?? null)}
+                            />
                         </div>
                     </CardContent>
                 </Card>

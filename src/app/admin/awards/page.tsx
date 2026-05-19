@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Pencil, Plus, Trash2 } from "lucide-react"
+import { FileText, Pencil, Plus, Trash2 } from "lucide-react"
 
 import { AdminAward, deleteAward, getAwardsPage } from "@/lib/services/admin-service"
 import { AdminPagination } from "@/components/admin/AdminPagination"
@@ -85,6 +85,7 @@ export default function AdminAwardsPage() {
                             <TableHead>Title</TableHead>
                             <TableHead>Organization</TableHead>
                             <TableHead>Year</TableHead>
+                            <TableHead>Certificate</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
@@ -92,13 +93,13 @@ export default function AdminAwardsPage() {
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">
+                                <TableCell colSpan={6} className="h-24 text-center">
                                     Loading awards...
                                 </TableCell>
                             </TableRow>
                         ) : visibleAwards.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">
+                                <TableCell colSpan={6} className="h-24 text-center">
                                     No awards found.
                                 </TableCell>
                             </TableRow>
@@ -108,6 +109,16 @@ export default function AdminAwardsPage() {
                                     <TableCell className="font-medium">{award.content.en.title}</TableCell>
                                     <TableCell>{award.organization}</TableCell>
                                     <TableCell>{award.year}</TableCell>
+                                    <TableCell>
+                                        {award.certificate_url ? (
+                                            <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                                                <FileText className="h-4 w-4" />
+                                                {award.certificate_type || "file"}
+                                            </span>
+                                        ) : (
+                                            <span className="text-sm text-muted-foreground">None</span>
+                                        )}
+                                    </TableCell>
                                     <TableCell><Badge variant="secondary" className="capitalize">{award.status}</Badge></TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-2">
