@@ -131,5 +131,22 @@
             "fallbackTitle": "Maqolalarni yuklab bo'lmadi",
             "fallbackDesc": "Medium bilan bog'lanishda xatolik yuz berdi."
         }
+    },
+    "Meta": {
+        "title": "Jamshidbek Boynazarov | Mobil Dasturchi / Dasturiy Muhandis",
+        "description": "Jamshidbek Boynazarov portfoliosi — puxta arxitekturaga ega, toza va ishonchli Android ilovalarini yaratuvchi mobil dasturchi."
+    },
+    "ProjectDetail": {
+        "allProjects": "Barcha loyihalar",
+        "problem": "Muammo",
+        "builtWith": "Texnologiyalar",
+        "outcome": "Natija",
+        "liveDemo": "Jonli demo",
+        "github": "GitHub"
+    },
+    "NotFound": {
+        "title": "Sahifa topilmadi",
+        "description": "Siz izlayotgan sahifa mavjud emas yoki ko'chirilgan.",
+        "backHome": "Bosh sahifaga qaytish"
     }
 }

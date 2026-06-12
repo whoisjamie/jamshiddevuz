@@ -110,16 +110,16 @@ export default function AwardFormPage({ params }: { params: Promise<{ id: string
             removeCertificate,
         }
 
-        const success = isNew
+        const result = isNew
             ? await createAward(payload)
             : await updateAward(id, payload)
 
-        if (success) {
+        if (result.ok) {
             setDirty(false)
             router.push("/admin/awards")
             router.refresh()
         } else {
-            alert("Failed to save award")
+            setError(result.error ?? "Failed to save award")
             setLoading(false)
         }
     }

@@ -6,12 +6,26 @@ import { ContactRequest, ContactResponse } from '@/types/contact';
 const rateLimit = new Map<string, number[]>();
 const RATE_LIMIT_WINDOW = 10 * 60 * 1000; // 10 minutes
 const MAX_REQUESTS = 5;
+const SWEEP_INTERVAL = 100; // sweep stale IPs every N requests
+let requestsSinceSweep = 0;
+
+function sweepStaleEntries(now: number) {
+    for (const [ip, timestamps] of rateLimit) {
+        if (timestamps.every(ts => now - ts >= RATE_LIMIT_WINDOW)) {
+            rateLimit.delete(ip);
+        }
+    }
+}
 
 function isRateLimited(ip: string): boolean {
     const now = Date.now();
-    const timestamps = rateLimit.get(ip) || [];
 
-    // Filter out potentially old timestamps
+    if (++requestsSinceSweep >= SWEEP_INTERVAL) {
+        requestsSinceSweep = 0;
+        sweepStaleEntries(now);
+    }
+
+    const timestamps = rateLimit.get(ip) || [];
     const validTimestamps = timestamps.filter(ts => now - ts < RATE_LIMIT_WINDOW);
 
     if (validTimestamps.length >= MAX_REQUESTS) {
@@ -20,8 +34,6 @@ function isRateLimited(ip: string): boolean {
 
     validTimestamps.push(now);
     rateLimit.set(ip, validTimestamps);
-
-    // Clean up old entries periodically or just let them stay (simple logic)
     return false;
 }
 

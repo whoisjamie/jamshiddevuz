@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server'
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: 'Navigation' })
-    return pageMetadata(`${t('skills')} | Jamshidbek`, 'Technical skills, tools, awards, and engineering highlights.', `/${locale}/skills`)
+    return pageMetadata(`${t('skills')} | Jamshidbek`, 'Technical skills, tools, awards, and engineering highlights.', locale, '/skills')
 }
 
 export default function SkillsPage() {

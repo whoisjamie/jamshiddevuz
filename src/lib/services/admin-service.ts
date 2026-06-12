@@ -79,13 +79,27 @@ export interface AuditLog {
     created_at: number
 }
 
+function readCookie(name: string): string | null {
+    if (typeof document === 'undefined') return null
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))
+    return match ? decodeURIComponent(match[1]) : null
+}
+
+// The backend sets a JS-readable csrf_token cookie (double-submit pattern).
+// Prefer it over localStorage so a cleared localStorage doesn't break writes
+// while the session cookie is still valid.
+function csrfToken(): string | null {
+    if (typeof window === 'undefined') return null
+    return readCookie('csrf_token') ?? localStorage.getItem(CSRF_KEY)
+}
+
 async function adminFetch(path: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers)
     if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/json')
     }
     if (init.method && init.method !== 'GET') {
-        const token = typeof window !== 'undefined' ? localStorage.getItem(CSRF_KEY) : null
+        const token = csrfToken()
         if (token) headers.set('X-CSRF-Token', token)
     }
 
@@ -96,20 +110,57 @@ async function adminFetch(path: string, init: RequestInit = {}) {
     })
 }
 
-export async function login(username: string, password: string): Promise<boolean> {
+export type LoginResult = 'success' | 'invalid' | 'rate_limited' | 'error'
+
+// Set after a successful login so the admin layout can skip the
+// redundant /auth/me round-trip on the very next navigation.
+let justLoggedIn = false
+
+export function consumeJustLoggedIn(): boolean {
+    const value = justLoggedIn
+    justLoggedIn = false
+    return value
+}
+
+export async function login(username: string, password: string): Promise<LoginResult> {
     try {
         const res = await adminFetch('/api/auth/login', {
             method: 'POST',
             body: JSON.stringify({ username, password }),
         })
-        if (!res.ok) return false
+        if (res.status === 429) return 'rate_limited'
+        if (!res.ok) return 'invalid'
         const data = await res.json() as { csrfToken?: string }
         if (data.csrfToken) localStorage.setItem(CSRF_KEY, data.csrfToken)
-        return true
+        justLoggedIn = true
+        return 'success'
     } catch (error) {
         console.error('Login failed:', error)
-        return false
+        return 'error'
     }
+}
+
+export interface SaveResult {
+    ok: boolean
+    error?: string
+}
+
+async function toSaveResult(res: Response): Promise<SaveResult> {
+    if (res.ok) return { ok: true }
+    let message = `Request failed with status ${res.status}`
+    try {
+        const data = await res.json() as { error?: string }
+        if (data.error) message = data.error
+    } catch {
+        // non-JSON error body (proxy timeout, body too large, etc.)
+        if (res.status === 413) message = 'Upload too large. Remove some images or compress them.'
+    }
+    return { ok: false, error: message }
+}
+
+const NETWORK_ERROR: SaveResult = {
+    ok: false,
+    error: 'Could not reach the server. Check your connection and try again.',
 }
 
 export async function logout(): Promise<boolean> {
@@ -165,29 +216,29 @@ export async function getProject(id: string): Promise<AdminProject | null> {
     }
 }
 
-export async function createProject(formData: FormData): Promise<boolean> {
+export async function createProject(formData: FormData): Promise<SaveResult> {
     try {
         const res = await adminFetch('/api/admin/projects', {
             method: 'POST',
             body: formData,
         })
-        return res.ok
+        return toSaveResult(res)
     } catch (error) {
         console.error('Create project failed:', error)
-        return false
+        return NETWORK_ERROR
     }
 }
 
-export async function updateProject(id: string, formData: FormData): Promise<boolean> {
+export async function updateProject(id: string, formData: FormData): Promise<SaveResult> {
     try {
         const res = await adminFetch(`/api/admin/projects/${id}`, {
             method: 'PUT',
             body: formData,
         })
-        return res.ok
+        return toSaveResult(res)
     } catch (error) {
         console.error('Update project failed:', error)
-        return false
+        return NETWORK_ERROR
     }
 }
 
@@ -292,29 +343,29 @@ export async function getAward(id: string): Promise<AdminAward | null> {
     }
 }
 
-export async function createAward(payload: AwardPayload): Promise<boolean> {
+export async function createAward(payload: AwardPayload): Promise<SaveResult> {
     try {
         const res = await adminFetch('/api/admin/awards', {
             method: 'POST',
             body: awardFormData(payload),
         })
-        return res.ok
+        return toSaveResult(res)
     } catch (error) {
         console.error('Create award failed:', error)
-        return false
+        return NETWORK_ERROR
     }
 }
 
-export async function updateAward(id: string, payload: AwardPayload): Promise<boolean> {
+export async function updateAward(id: string, payload: AwardPayload): Promise<SaveResult> {
     try {
         const res = await adminFetch(`/api/admin/awards/${id}`, {
             method: 'PUT',
             body: awardFormData(payload),
         })
-        return res.ok
+        return toSaveResult(res)
     } catch (error) {
         console.error('Update award failed:', error)
-        return false
+        return NETWORK_ERROR
     }
 }
 
@@ -388,15 +439,15 @@ export async function getAdminSkills(): Promise<SkillGroup[]> {
     }
 }
 
-export async function updateAdminSkills(groups: SkillGroup[]): Promise<boolean> {
+export async function updateAdminSkills(groups: SkillGroup[]): Promise<SaveResult> {
     try {
         const res = await adminFetch('/api/admin/settings/skills', {
             method: 'PUT',
             body: JSON.stringify(groups),
         })
-        return res.ok
+        return toSaveResult(res)
     } catch (error) {
         console.error('Update skills failed:', error)
-        return false
+        return NETWORK_ERROR
     }
 }

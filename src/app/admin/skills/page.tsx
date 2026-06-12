@@ -23,6 +23,7 @@ export default function AdminSkillsPage() {
     const [saving, setSaving] = useState(false)
     const [dirty, setDirty] = useState(false)
     const [newSkills, setNewSkills] = useState<Record<number, string>>({})
+    const [saveMessage, setSaveMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null)
 
     useEffect(() => {
         let active = true
@@ -65,13 +66,14 @@ export default function AdminSkillsPage() {
 
     const handleSave = async () => {
         setSaving(true)
-        const success = await updateAdminSkills(groups)
+        setSaveMessage(null)
+        const result = await updateAdminSkills(groups)
         setSaving(false)
-        if (success) {
+        if (result.ok) {
             setDirty(false)
-            alert("Skills saved successfully")
+            setSaveMessage({ kind: "success", text: "Skills saved." })
         } else {
-            alert("Failed to save skills")
+            setSaveMessage({ kind: "error", text: result.error ?? "Failed to save skills." })
         }
     }
 
@@ -91,6 +93,19 @@ export default function AdminSkillsPage() {
                     {saving ? "Saving…" : "Save Changes"}
                 </Button>
             </div>
+
+            {saveMessage && (
+                <p
+                    role="status"
+                    className={`rounded-md p-3 text-sm ${
+                        saveMessage.kind === "success"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            : "bg-destructive/10 text-destructive"
+                    }`}
+                >
+                    {saveMessage.text}
+                </p>
+            )}
 
             <div className="space-y-4">
                 {groups.map((group, idx) => (

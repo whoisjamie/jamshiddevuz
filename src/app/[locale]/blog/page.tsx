@@ -15,7 +15,7 @@ export const revalidate = 3600 // Cache for 1 hour
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: 'Navigation' })
-    return pageMetadata(`${t('blog')} | Jamshidbek`, "Latest writing on architecture, Android, and product engineering.", `/${locale}/blog`)
+    return pageMetadata(`${t('blog')} | Jamshidbek`, "Latest writing on architecture, Android, and product engineering.", locale, '/blog')
 }
 
 export default async function BlogPage() {

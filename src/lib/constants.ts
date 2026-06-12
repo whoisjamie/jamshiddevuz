@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
     name: "Jamshidbek Boynazarov",
-    title: "Senior Backend Engineer",
+    title: "Mobile Developer / Software Engineer",
     cvPath: "/cv/resume.pdf",
     cvAvailable: false,
     links: {

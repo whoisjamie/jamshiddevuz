@@ -4,7 +4,14 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const CONTACT_FROM_EMAIL = process.env.CONTACT_FROM_EMAIL;
 const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL;
 
-const resend = new Resend(RESEND_API_KEY || 're_123'); // Fallback for build time if needed
+// Created lazily so importing this module at build time doesn't require the key
+let resendClient: Resend | null = null;
+function getResend(): Resend {
+    if (!resendClient) {
+        resendClient = new Resend(RESEND_API_KEY);
+    }
+    return resendClient;
+}
 
 interface SendContactEmailParams {
     name: string;
@@ -22,7 +29,7 @@ const TEMPLATES: Record<string, (name: string) => { subject: string; html: strin
         <br />
         <p>С уважением,</p>
         <p><strong>Джамшидбек Бойназаров</strong></p>
-        <p>Senior Backend Engineer</p>
+        <p>Mobile Developer / Software Engineer</p>
         `
     }),
     uz: (name) => ({
@@ -33,7 +40,7 @@ const TEMPLATES: Record<string, (name: string) => { subject: string; html: strin
         <br />
         <p>Hurmat bilan,</p>
         <p><strong>Jamshidbek Boynazarov</strong></p>
-        <p>Senior Backend Engineer</p>
+        <p>Mobile Developer / Software Engineer</p>
         `
     }),
     en: (name) => ({
@@ -44,7 +51,7 @@ const TEMPLATES: Record<string, (name: string) => { subject: string; html: strin
         <br />
         <p>Best regards,</p>
         <p><strong>Jamshidbek Boynazarov</strong></p>
-        <p>Senior Backend Engineer</p>
+        <p>Mobile Developer / Software Engineer</p>
         `
     })
 };
@@ -61,6 +68,8 @@ export async function sendContactEmails({ name, email, message, locale = 'en' }:
     const safeMessage = escapeHtml(message);
     const safeLocale = escapeHtml(locale);
     const template = TEMPLATES[locale] ? TEMPLATES[locale](safeName) : TEMPLATES['en'](safeName);
+
+    const resend = getResend();
 
     try {
         // 1. Send Notification to Owner

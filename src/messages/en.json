@@ -131,5 +131,22 @@
             "fallbackTitle": "Unable to load posts",
             "fallbackDesc": "It seems we can't reach Medium right now."
         }
+    },
+    "Meta": {
+        "title": "Jamshidbek Boynazarov | Mobile Developer / Software Engineer",
+        "description": "Portfolio of Jamshidbek Boynazarov — mobile developer building clean, reliable Android applications with solid architecture and real-world usability."
+    },
+    "ProjectDetail": {
+        "allProjects": "All Projects",
+        "problem": "Problem",
+        "builtWith": "Built With",
+        "outcome": "Outcome",
+        "liveDemo": "Live Demo",
+        "github": "GitHub"
+    },
+    "NotFound": {
+        "title": "Page not found",
+        "description": "The page you're looking for doesn't exist or has been moved.",
+        "backHome": "Back to home"
     }
 }

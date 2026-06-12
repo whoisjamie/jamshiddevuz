@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
-import { checkAuth } from "@/lib/services/admin-service"
+import { checkAuth, consumeJustLoggedIn } from "@/lib/services/admin-service"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Menu } from "lucide-react"
+import { Loader2, Menu } from "lucide-react"
 
 export default function AdminLayoutClient({
     children,
@@ -27,7 +27,9 @@ export default function AdminLayoutClient({
 
         let active = true
         const verify = async () => {
-            const ok = await checkAuth()
+            // Right after login the session cookie is fresh — skip the
+            // extra /auth/me round-trip and render immediately.
+            const ok = consumeJustLoggedIn() ? true : await checkAuth()
             if (!active) return
             if (!ok) {
                 router.replace("/admin/login")
@@ -47,7 +49,14 @@ export default function AdminLayoutClient({
     }
 
     if (!authorized) {
-        return <div className="min-h-screen bg-background" />
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-background">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span className="text-sm">Loading admin…</span>
+                </div>
+            </div>
+        )
     }
 
     return (

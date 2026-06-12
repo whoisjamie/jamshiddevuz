@@ -167,6 +167,7 @@ export async function getProjectBySlug(slug: string, locale: string): Promise<Pr
     try {
         const res = await fetch(`${apiUrl}/api/v1/projects/${slug}?lang=${locale}`, {
             next: { revalidate: 3600 },
+            signal: timeoutSignal(),
         })
         if (!res.ok) return null
         const data: unknown = await res.json()
@@ -193,6 +194,7 @@ export async function getSkills(): Promise<SkillGroup[]> {
     try {
         const res = await fetch(`${apiUrl}/api/v1/settings/skills`, {
             next: { revalidate: 3600 },
+            signal: timeoutSignal(),
         })
         if (!res.ok) return staticSkillGroups
         const data: unknown = await res.json()

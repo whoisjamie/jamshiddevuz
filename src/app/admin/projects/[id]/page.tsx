@@ -169,11 +169,21 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         await reorderProjectImages(id, reordered.map(img => img.id))
     }
 
+    // Must stay in sync with the backend MaxBodySize for /api/admin routes.
+    const MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setError("")
         if (!slug || !content.en.title || !content.en.description) {
             setError("Slug, English title, and English description are required.")
+            return
+        }
+
+        const totalBytes = (heroFile?.size ?? 0) + newGalleryFiles.reduce((sum, f) => sum + f.size, 0)
+        if (totalBytes > MAX_UPLOAD_BYTES) {
+            const totalMB = (totalBytes / (1024 * 1024)).toFixed(1)
+            setError(`Selected images total ${totalMB} MB — the limit is 64 MB per save. Remove or compress some images, or add gallery images in a second save.`)
             return
         }
         setLoading(true)
@@ -202,16 +212,16 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
             formData.append(`outcome_${lang.code}`, data.outcome)
         })
 
-        const success = isNew
+        const result = isNew
             ? await createProject(formData)
             : await updateProject(id, formData)
 
-        if (success) {
+        if (result.ok) {
             setDirty(false)
             router.push("/admin/projects")
             router.refresh()
         } else {
-            alert("Failed to save project")
+            setError(result.error ?? "Failed to save project")
             setLoading(false)
         }
     }
@@ -564,21 +574,26 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                     </CardContent>
                 </Card>
 
-                {error && (
-                    <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
-                )}
-
-                <div className="flex justify-end gap-4">
-                    <Button variant="outline" asChild>
-                        <Link href="/admin/projects">Cancel</Link>
-                    </Button>
-                    <Button type="submit" disabled={loading} className="min-w-[120px]">
-                        {loading ? "Saving…" : (
-                            <>
-                                <Save className="mr-2 h-4 w-4" /> Save Project
-                            </>
+                {/* Sticky action bar: error + save always visible on this long form */}
+                <div className="sticky bottom-0 z-10 -mx-4 space-y-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+                    {error && (
+                        <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</p>
+                    )}
+                    <div className="flex items-center justify-end gap-4">
+                        {dirty && !loading && (
+                            <span className="mr-auto text-xs text-muted-foreground">Unsaved changes</span>
                         )}
-                    </Button>
+                        <Button variant="outline" asChild>
+                            <Link href="/admin/projects">Cancel</Link>
+                        </Button>
+                        <Button type="submit" disabled={loading} className="min-w-[120px]">
+                            {loading ? "Saving…" : (
+                                <>
+                                    <Save className="mr-2 h-4 w-4" /> Save Project
+                                </>
+                            )}
+                        </Button>
+                    </div>
                 </div>
             </form>
         </div>

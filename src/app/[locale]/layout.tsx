@@ -5,21 +5,19 @@ import { SiteHeader } from '@/components/common/SiteHeader'
 import { SiteFooter } from '@/components/common/SiteFooter'
 import { PageNavigator } from '@/components/common/PageNavigator'
 import { StructuredData } from '@/components/common/StructuredData'
-import { getMessages } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/navigation';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Jamshidbek | Senior Backend Engineer',
-  description: 'Portfolio of Jamshidbek Boynazarov - Senior Backend Engineer specializing in scalable systems, Go, and clean architecture.',
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://jamshid.dev',
-    title: 'Jamshidbek | Senior Backend Engineer',
-    description: 'Building scalable backend systems and real-world digital products.',
-    siteName: 'Jamshidbek Boynazarov',
-  },
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Meta' });
+  return pageMetadata(t('title'), t('description'), locale);
 }
 
 export default async function RootLayout({

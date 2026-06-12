@@ -1,15 +1,22 @@
 import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from 'next';
+import type { RemotePattern } from 'next/dist/shared/lib/image-config';
 
 const withNextIntl = createNextIntlPlugin();
+
+const isDev = process.env.NODE_ENV !== 'production';
+
+const devImagePatterns: RemotePattern[] = [
+    { protocol: 'http', hostname: 'localhost' },
+    { protocol: 'http', hostname: '127.0.0.1' },
+];
 
 const nextConfig: NextConfig = {
     output: 'standalone',
     async headers() {
         const apiOrigins = [
             'https://api.jamshiddev.uz',
-            'http://localhost:8080',
-            'http://localhost:*',
+            ...(isDev ? ['http://localhost:8080', 'http://localhost:*'] : []),
         ].join(' ')
 
         const csp = [
@@ -39,8 +46,7 @@ const nextConfig: NextConfig = {
     },
     images: {
         remotePatterns: [
-            { protocol: 'http', hostname: 'localhost' },
-            { protocol: 'http', hostname: '127.0.0.1' },
+            ...(isDev ? devImagePatterns : []),
             { protocol: 'https', hostname: 'api.jamshiddev.uz' },
             { protocol: 'https', hostname: 'jamshiddev.uz' },
             { protocol: 'https', hostname: 'cdn-images-1.medium.com' },
