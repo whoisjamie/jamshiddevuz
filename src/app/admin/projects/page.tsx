@@ -2,15 +2,23 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { AdminProject, getProjectsPage, deleteProject } from "@/lib/services/admin-service"
 import { AdminPagination } from "@/components/admin/AdminPagination"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
+import { ImageIcon, Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 
 const LIMIT = 15
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
+
+function thumbSrc(project: AdminProject): string | null {
+    const path = project.thumbnail_url || project.image_url
+    if (!path) return null
+    return path.startsWith("http") ? path : `${API_URL}${path}`
+}
 
 export default function AdminProjectsPage() {
     const [projects, setProjects] = useState<AdminProject[]>([])
@@ -18,6 +26,7 @@ export default function AdminProjectsPage() {
     const [page, setPage] = useState(1)
     const [loading, setLoading] = useState(true)
     const [query, setQuery] = useState("")
+    const [error, setError] = useState("")
 
     const fetchPage = async (p: number) => {
         setLoading(true)
@@ -45,15 +54,15 @@ export default function AdminProjectsPage() {
     })
 
     const handleDelete = async (id: string) => {
-        if (confirm("Are you sure you want to delete this project?")) {
-            setLoading(true)
-            const success = await deleteProject(id)
-            if (success) {
-                await fetchPage(page)
-            } else {
-                setLoading(false)
-                alert("Failed to delete project")
-            }
+        if (!confirm("Are you sure you want to delete this project?")) return
+        setError("")
+        setLoading(true)
+        const success = await deleteProject(id)
+        if (success) {
+            await fetchPage(page)
+        } else {
+            setLoading(false)
+            setError("Failed to delete project. Please try again.")
         }
     }
 
@@ -78,10 +87,17 @@ export default function AdminProjectsPage() {
                 className="max-w-md"
             />
 
+            {error && (
+                <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                    {error}
+                </p>
+            )}
+
             <div className="rounded-md border bg-card">
-                <Table className="min-w-[720px]">
+                <Table className="min-w-[760px]">
                     <TableHeader>
                         <TableRow>
+                            <TableHead className="w-[64px]"></TableHead>
                             <TableHead>Title</TableHead>
                             <TableHead>Slug</TableHead>
                             <TableHead>Status</TableHead>
@@ -92,19 +108,37 @@ export default function AdminProjectsPage() {
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">
+                                <TableCell colSpan={6} className="h-24 text-center">
                                     Loading projects...
                                 </TableCell>
                             </TableRow>
                         ) : visibleProjects.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">
+                                <TableCell colSpan={6} className="h-24 text-center">
                                     No projects found.
                                 </TableCell>
                             </TableRow>
                         ) : (
                             visibleProjects.map((project) => (
                                 <TableRow key={project.id}>
+                                    <TableCell>
+                                        <div className="relative h-10 w-14 overflow-hidden rounded border bg-muted">
+                                            {thumbSrc(project) ? (
+                                                <Image
+                                                    src={thumbSrc(project)!}
+                                                    alt=""
+                                                    fill
+                                                    sizes="56px"
+                                                    className="object-cover"
+                                                    unoptimized
+                                                />
+                                            ) : (
+                                                <div className="flex h-full w-full items-center justify-center">
+                                                    <ImageIcon className="h-4 w-4 text-muted-foreground/40" />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </TableCell>
                                     <TableCell className="font-medium">{project.content.en.title}</TableCell>
                                     <TableCell>{project.slug}</TableCell>
                                     <TableCell><Badge variant="secondary" className="capitalize">{project.status}</Badge></TableCell>

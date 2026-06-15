@@ -4,7 +4,7 @@ import { use, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, ChevronLeft, ChevronRight, Save, Trash2, X } from "lucide-react"
+import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, Save, Trash2, X } from "lucide-react"
 
 import {
     ContentStatus,
@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
 import { LocalizedContent, emptyLocalizedContent } from "@/types/project"
+import { cn } from "@/lib/utils"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
 
@@ -64,6 +65,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
     const [newGalleryFiles, setNewGalleryFiles] = useState<File[]>([])
     const [galleryPreviews, setGalleryPreviews] = useState<string[]>([])
     const galleryInputRef = useRef<HTMLInputElement>(null)
+    const [dragActive, setDragActive] = useState(false)
 
     const [content, setContent] = useState<LocalizedContent>(() => emptyLocalizedContent())
     const [dirty, setDirty] = useState(false)
@@ -133,15 +135,25 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
         setDirty(true)
     }
 
-    const handleGalleryFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || [])
-        if (files.length === 0) return
-        const previews = files.map(f => URL.createObjectURL(f))
-        setNewGalleryFiles(prev => [...prev, ...files])
+    const addGalleryFiles = (files: File[]) => {
+        const images = files.filter(f => f.type.startsWith("image/"))
+        if (images.length === 0) return
+        const previews = images.map(f => URL.createObjectURL(f))
+        setNewGalleryFiles(prev => [...prev, ...images])
         setGalleryPreviews(prev => [...prev, ...previews])
         setDirty(true)
+    }
+
+    const handleGalleryFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        addGalleryFiles(Array.from(e.target.files || []))
         // reset input so the same files can be selected again if needed
         e.target.value = ""
+    }
+
+    const handleGalleryDrop = (e: React.DragEvent) => {
+        e.preventDefault()
+        setDragActive(false)
+        addGalleryFiles(Array.from(e.dataTransfer.files))
     }
 
     const removeNewGalleryFile = (index: number) => {
@@ -341,15 +353,27 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 className="cursor-pointer"
                             />
                             {heroPreview && (
-                                <div className="relative h-32 w-full overflow-hidden rounded-md border sm:w-64">
-                                    <Image
-                                        src={buildImageSrc(heroPreview)}
-                                        alt="Hero preview"
-                                        fill
-                                        sizes="256px"
-                                        className="object-cover"
-                                        unoptimized
-                                    />
+                                <div className="space-y-1.5">
+                                    <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-md border bg-muted/40">
+                                        <Image
+                                            src={buildImageSrc(heroPreview)}
+                                            alt="Hero preview"
+                                            fill
+                                            sizes="384px"
+                                            className="object-cover"
+                                            unoptimized
+                                        />
+                                        {heroFile && (
+                                            <span className="absolute left-1.5 top-1.5 rounded bg-emerald-500/90 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                                                New
+                                            </span>
+                                        )}
+                                    </div>
+                                    {heroFile && (
+                                        <p className="text-xs text-muted-foreground">
+                                            {heroFile.name} · {formatBytes(heroFile.size)}
+                                        </p>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -439,7 +463,7 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                             >
                                                 <X className="h-3 w-3 text-white" />
                                             </button>
-                                            <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px] text-white">
+                                            <span className="absolute bottom-1 left-1 rounded bg-emerald-500/90 px-1 text-[10px] font-medium text-white">
                                                 New
                                             </span>
                                         </div>
@@ -447,14 +471,36 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                 </div>
                             )}
 
-                            <Button
+                            {/* Drag-and-drop upload zone */}
+                            <button
                                 type="button"
-                                variant="outline"
-                                size="sm"
                                 onClick={() => galleryInputRef.current?.click()}
+                                onDragOver={e => { e.preventDefault(); setDragActive(true) }}
+                                onDragLeave={() => setDragActive(false)}
+                                onDrop={handleGalleryDrop}
+                                className={cn(
+                                    "flex w-full flex-col items-center justify-center gap-1.5 rounded-md border-2 border-dashed px-4 py-6 text-center transition-colors",
+                                    dragActive
+                                        ? "border-accent bg-accent/10"
+                                        : "border-border hover:border-accent/50 hover:bg-muted/40"
+                                )}
                             >
-                                Add Images
-                            </Button>
+                                <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                                <span className="text-sm font-medium">
+                                    {dragActive ? "Drop images here" : "Drag images here or click to browse"}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                    PNG, JPG, WEBP or GIF · up to 10 per upload
+                                </span>
+                            </button>
+
+                            {newGalleryFiles.length > 0 && (
+                                <p className="text-xs text-muted-foreground">
+                                    {newGalleryFiles.length} new image{newGalleryFiles.length === 1 ? "" : "s"} queued ·{" "}
+                                    {formatBytes(newGalleryFiles.reduce((sum, f) => sum + f.size, 0))}
+                                </p>
+                            )}
+
                             <input
                                 ref={galleryInputRef}
                                 type="file"
@@ -606,4 +652,10 @@ function slugify(value: string) {
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
+}
+
+function formatBytes(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }

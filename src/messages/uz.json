@@ -49,6 +49,7 @@
         "Projects": {
             "title": "Tanlangan ishlar",
             "subtitle": "Kengaytiriladigan tizimlar va raqamli mahsulotlar to'plami.",
+            "details": "Batafsil",
             "items": {
                 "job-matching-platform": {
                     "title": "Ish Qidirish Platformasi",
@@ -147,6 +148,12 @@
     "NotFound": {
         "title": "Sahifa topilmadi",
         "description": "Siz izlayotgan sahifa mavjud emas yoki ko'chirilgan.",
+        "backHome": "Bosh sahifaga qaytish"
+    },
+    "Error": {
+        "title": "Nimadir xato ketdi",
+        "description": "Kutilmagan xatolik yuz berdi. Iltimos, qayta urinib ko'ring.",
+        "retry": "Qayta urinish",
         "backHome": "Bosh sahifaga qaytish"
     }
 }

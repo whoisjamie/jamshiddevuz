@@ -52,12 +52,13 @@ export default async function ProjectDetailPage({ params }: Props) {
             </div>
 
             {/* Hero image / gallery */}
-            <div className="mb-8 overflow-hidden rounded-xl border border-border/40">
+            <div className="mb-8 overflow-hidden rounded-xl border border-border/40 shadow-sm">
                 <ProjectImageViewer
                     heroUrl={project.imageUrl}
                     heroAlt={project.title}
                     gallery={project.images}
                     index={0}
+                    variant="detail"
                 />
             </div>
 

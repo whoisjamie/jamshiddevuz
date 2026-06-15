@@ -49,6 +49,7 @@
         "Projects": {
             "title": "Selected Works",
             "subtitle": "A collection of scalable systems and digital products.",
+            "details": "Details",
             "items": {
                 "job-matching-platform": {
                     "title": "Job Matching Platform",
@@ -147,6 +148,12 @@
     "NotFound": {
         "title": "Page not found",
         "description": "The page you're looking for doesn't exist or has been moved.",
+        "backHome": "Back to home"
+    },
+    "Error": {
+        "title": "Something went wrong",
+        "description": "An unexpected error occurred. Please try again.",
+        "retry": "Try again",
         "backHome": "Back to home"
     }
 }
