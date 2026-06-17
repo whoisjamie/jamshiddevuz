@@ -1,6 +1,11 @@
 import http from 'node:http'
 
 const csrfToken = 'csrf-token'
+const imageFixtures = new Map([
+    ['/uploads/e2e-hero.png', 'iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAAoUlEQVR42u3QMQ0AAAgDsEncjX8hWODjaVIFTTscRYEsWbJkyZKlQJYsWbJkyVIgS5YsWbJkKZAlS5YsWbIUyJIlS5YsWQpkyZIlS5YsBbJkyZIlS5YCWbJkyZIlS4EsWbJkyVIgS5YsWbJkKZAlS5YsWbIUyJIlS5YsWQpkyZIlS5YsBbJkyZIlS5YCWbJkyZIlS4EsWd8WTjIn298y/qYAAAAASUVORK5CYII='],
+    ['/uploads/e2e-portrait.png', 'iVBORw0KGgoAAAANSUhEUgAAACgAAABQCAIAAADk7aCWAAAAP0lEQVR42u3NIREAAAgEsE9EMfprsDTA7G5+qZ4XEYvFYrFYLBaLxWKxWCwWi8VisVgsFovFYrFYLBaLxWLxteOv7R511T26AAAAAElFTkSuQmCC'],
+    ['/uploads/e2e-landscape.png', 'iVBORw0KGgoAAAANSUhEUgAAAHgAAAA8CAIAAAAiz+n/AAAAaklEQVR42u3QQQ0AAAgEoMtnVqMZwhbOBxsJyHRxIApEi0a0aNEWRItGtGjRFkSLRrRo0YgWjWjRohEtGtGiRSNaNKJFi0a0aESLFo1o0YgWLRrRohEtWjSiRSNatGhEi0a0aNGIFo3oXxZYMvdN4aIB6QAAAABJRU5ErkJggg=='],
+])
 const projects = [
     {
         id: 'project-1',
@@ -27,10 +32,22 @@ const projects = [
         },
         created_at: 1760000000,
         updated_at: 1760000000,
-        image_url: '',
+        image_url: '/uploads/e2e-hero.png',
         image_webp_url: '',
         image_avif_url: '',
-        thumbnail_url: '',
+        thumbnail_url: '/uploads/e2e-hero.png',
+        images: [
+            {
+                image_url: '/uploads/e2e-portrait.png',
+                image_webp_url: '',
+                thumbnail_url: '/uploads/e2e-portrait.png',
+            },
+            {
+                image_url: '/uploads/e2e-landscape.png',
+                image_webp_url: '',
+                thumbnail_url: '/uploads/e2e-landscape.png',
+            },
+        ],
         is_featured: true,
     },
 ]
@@ -90,6 +107,13 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1:8080')
     if (req.method === 'OPTIONS') return json(res, 204, {})
     if (url.pathname === '/ping') return json(res, 200, { message: 'pong' })
+    if (imageFixtures.has(url.pathname)) {
+        res.writeHead(200, {
+            'content-type': 'image/png',
+            'cache-control': 'public, max-age=31536000',
+        })
+        return res.end(Buffer.from(imageFixtures.get(url.pathname), 'base64'))
+    }
 
     if (url.pathname === '/api/auth/login' && req.method === 'POST') {
         await readBody(req)
@@ -101,6 +125,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/auth/logout') return json(res, 200, { message: 'ok' })
 
     if (url.pathname === '/api/v1/projects') return json(res, 200, projects)
+    if (url.pathname === '/api/v1/projects/e2e-project') return json(res, 200, projects[0])
     if (url.pathname === '/api/v1/awards') return json(res, 200, awards)
 
     if (url.pathname === '/api/admin/stats') return json(res, 200, { projectCount: projects.length, awardCount: awards.length })

@@ -16,6 +16,33 @@ test('public projects render from the API', async ({ page }) => {
     await expect(page.getByText('The project grid can be tested without a production backend.')).toBeVisible()
 })
 
+test('project detail gallery contains mixed-orientation screenshots', async ({ page }) => {
+    await page.goto('/en/projects/e2e-project')
+
+    await expect(page.getByRole('heading', { name: 'E2E Portfolio Project' })).toBeVisible()
+    const mainImage = page.getByTestId('project-gallery-image')
+    await expect(mainImage).toBeVisible()
+    await expect(mainImage).toHaveCSS('object-fit', 'contain')
+    await expect(page.getByText('1 / 3')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Next image' }).click()
+    await expect(page.getByText('2 / 3')).toBeVisible()
+    await expect(mainImage).toHaveCSS('object-fit', 'contain')
+
+    await page.getByRole('button', { name: 'Next image' }).click()
+    await expect(page.getByText('3 / 3')).toBeVisible()
+    await expect(mainImage).toHaveCSS('object-fit', 'contain')
+
+    await page.getByRole('button', { name: 'Open full-size image' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Image gallery' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByTestId('project-lightbox-image')).toHaveCSS('object-fit', 'contain')
+
+    await dialog.getByRole('button', { name: 'Previous image' }).click()
+    await expect(dialog.getByText('2 / 3')).toBeVisible()
+    await expect(dialog.getByTestId('project-lightbox-image')).toHaveCSS('object-fit', 'contain')
+})
+
 test('contact form submits successfully', async ({ page }) => {
     await page.route('**/api/contact', route => route.fulfill({
         status: 200,

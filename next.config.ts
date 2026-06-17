@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     async headers() {
         const apiOrigins = [
             'https://api.jamshiddev.uz',
-            ...(isDev ? ['http://localhost:8080', 'http://localhost:*'] : []),
+            ...(isDev ? ['http://localhost:8080', 'http://localhost:*', 'http://127.0.0.1:8080', 'http://127.0.0.1:*'] : []),
         ].join(' ')
 
         const csp = [
@@ -53,6 +53,8 @@ const nextConfig: NextConfig = {
             { protocol: 'https', hostname: 'miro.medium.com' },
             { protocol: 'https', hostname: 'medium.com' },
         ],
+        dangerouslyAllowLocalIP: isDev,
+        qualities: [75, 90, 95, 100],
     },
 };
 

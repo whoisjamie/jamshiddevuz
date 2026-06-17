@@ -70,7 +70,10 @@ export function ProjectImageViewer({
     // Empty state — decorative placeholder.
     if (count === 0) {
         return (
-            <div className={cn("relative w-full overflow-hidden bg-muted/40", isDetail ? "aspect-[16/9]" : "aspect-video")}>
+            <div className={cn(
+                "relative w-full overflow-hidden bg-muted/40",
+                isDetail ? "h-[clamp(320px,70svh,760px)] bg-zinc-950" : "aspect-video"
+            )}>
                 <div className={cn(
                     "absolute inset-0 bg-gradient-to-br opacity-10",
                     index % 2 === 0 ? "from-accent to-background" : "from-primary to-background"
@@ -89,14 +92,19 @@ export function ProjectImageViewer({
         <>
             <div className="group/viewer relative">
                 {/* Main image */}
-                <div className={cn("relative w-full overflow-hidden bg-muted/40", "aspect-video")}>
+                <div className={cn(
+                    "relative w-full overflow-hidden",
+                    isDetail ? "h-[clamp(320px,70svh,760px)] bg-zinc-950" : "aspect-video bg-muted/40"
+                )}>
                     <Image
                         key={active.full}
+                        data-testid="project-gallery-image"
                         src={active.full}
                         alt={heroAlt}
                         fill
                         sizes={isDetail ? "(min-width: 896px) 896px, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
-                        className="object-cover duration-300 animate-in fade-in"
+                        className="object-contain duration-300 animate-in fade-in"
+                        quality={isDetail ? 95 : 90}
                         priority={isDetail || index < 2}
                     />
 
@@ -159,7 +167,7 @@ export function ProjectImageViewer({
                                 aria-label={`View image ${i + 1}`}
                                 aria-current={i === activeIdx}
                                 className={cn(
-                                    "relative shrink-0 overflow-hidden rounded-md border-2 transition-all",
+                                    "relative shrink-0 overflow-hidden rounded-md border-2 bg-zinc-950 transition-all",
                                     isDetail ? "h-14 w-20" : "h-12 w-16",
                                     i === activeIdx
                                         ? "border-accent opacity-100 ring-1 ring-accent/40"
@@ -171,7 +179,7 @@ export function ProjectImageViewer({
                                     alt=""
                                     fill
                                     sizes="80px"
-                                    className="object-cover"
+                                    className="object-contain"
                                 />
                             </button>
                         ))}
@@ -204,11 +212,13 @@ export function ProjectImageViewer({
                     >
                         <Image
                             key={active.full}
+                            data-testid="project-lightbox-image"
                             src={active.full}
                             alt={heroAlt}
                             fill
                             sizes="100vw"
                             className="object-contain"
+                            quality={100}
                         />
                     </div>
 

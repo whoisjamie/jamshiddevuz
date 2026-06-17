@@ -354,13 +354,13 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                             />
                             {heroPreview && (
                                 <div className="space-y-1.5">
-                                    <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-md border bg-muted/40">
+                                    <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-md border bg-zinc-950">
                                         <Image
                                             src={buildImageSrc(heroPreview)}
                                             alt="Hero preview"
                                             fill
                                             sizes="384px"
-                                            className="object-cover"
+                                            className="object-contain"
                                             unoptimized
                                         />
                                         {heroFile && (
@@ -393,15 +393,15 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                     {gallery.map((img, idx) => (
                                         <div
                                             key={img.id}
-                                            className="group relative w-32 shrink-0 rounded-md border bg-muted overflow-hidden"
+                                            className="group relative w-32 shrink-0 overflow-hidden rounded-md border bg-zinc-950"
                                         >
                                             <div className="relative aspect-video">
                                                 <Image
-                                                    src={buildImageSrc(img.thumbnail_url || img.image_url)}
+                                                    src={buildImageSrc(img.image_url || img.thumbnail_url)}
                                                     alt={`Gallery image ${idx + 1}`}
                                                     fill
                                                     sizes="128px"
-                                                    className="object-cover"
+                                                    className="object-contain"
                                                     unoptimized
                                                 />
                                                 <button
@@ -445,14 +445,14 @@ export default function ProjectFormPage({ params }: { params: Promise<{ id: stri
                                     {galleryPreviews.map((url, i) => (
                                         <div
                                             key={i}
-                                            className="group relative aspect-video overflow-hidden rounded-md border bg-muted"
+                                            className="group relative aspect-video overflow-hidden rounded-md border bg-zinc-950"
                                         >
                                             <Image
                                                 src={url}
                                                 alt={`New image ${i + 1}`}
                                                 fill
                                                 sizes="200px"
-                                                className="object-cover"
+                                                className="object-contain"
                                                 unoptimized
                                             />
                                             <button
