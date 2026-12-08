@@ -1,13 +1,17 @@
 # Jamshidbek Boynazarov - Portfolio
 
-Minimalist, production-ready portfolio built with Next.js 14+, TypeScript, Tailwind CSS, and shadcn/ui.
+Next.js implementation of Jamshidbek Boynazarov's portfolio, built with TypeScript, Tailwind CSS, and shadcn/ui. It includes localized pages and a companion admin interface for portfolio content.
+
+## Configuration
+
+Set `NEXT_PUBLIC_API_URL` in `.env.local` to point to a development instance of the [JamshidDev Admin API](https://github.com/whoisjamie/jamshiddev-admin). Set `NEXT_PUBLIC_SITE_URL` for the site's canonical origin. To exercise contact email delivery, configure `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` locally.
 
 ## Getting Started
 
 ### Installation
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Development
